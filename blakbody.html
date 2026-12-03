@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>상자 안의 빛은 왜 온도만으로 정해질까 · 흑체복사와 복사평형</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAFAF8;--surface:#F1EFE8;--text:#1F1E1B;--text2:#5F5E5A;--muted:#8A887F;--line:rgba(0,0,0,.14);
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#1C1B19;--surface:#262521;--text:#ECEAE3;--text2:#A8A69C;--muted:#77756C;--line:rgba(255,255,255,.18)}
+}
+:root[data-theme="dark"]{--bg:#1C1B19;--surface:#262521;--text:#ECEAE3;--text2:#A8A69C;--muted:#77756C;--line:rgba(255,255,255,.18)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:16px;line-height:1.75;-webkit-text-size-adjust:100%}
+main{max-width:760px;margin:0 auto;padding:40px 20px 72px}
+h1,h2{font-family:"Noto Serif KR","Apple MyungJo","Batang",serif;font-weight:700;line-height:1.35;margin:0}
+h1{font-size:clamp(26px,5.6vw,36px);letter-spacing:-.01em}
+h2{font-size:22px;margin:56px 0 12px}
+.lede{color:var(--text2);margin:14px 0 0;max-width:34em}
+p{margin:0 0 12px}
+.ctl{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:24px 0 6px}
+.ctl label{color:var(--text2);font-size:15px}
+.ctl input[type=range]{flex:1;min-width:180px;accent-color:var(--text);height:32px}
+.readout{display:flex;align-items:center;gap:8px;font-weight:500;min-width:92px;justify-content:flex-end}
+.sw{width:16px;height:16px;border-radius:50%;border:1px solid var(--muted);background:#D85A30;flex:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}
+button{font:inherit;font-size:14px;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+svg{display:block;width:100%;height:auto}
+.lab{font-size:16px;fill:var(--text2)}
+.labp{font-size:16px;fill:var(--text)}
+.legend{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14px;color:var(--text2);margin:6px 0 20px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+.hollow{background:transparent;border:2px solid}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:20px;border-top:1px solid var(--line)}
+.stats div{padding:12px 12px 0 0}
+.stats .k{font-size:13px;color:var(--text2);line-height:1.4}
+.stats .v{font-size:24px;font-weight:500;line-height:1.5}
+@media (max-width:480px){.stats .v{font-size:20px}.stats .k{font-size:12px}}
+details{border-top:1px solid var(--line)}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:14px 4px;font-weight:500;list-style:none;display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--muted);font-weight:400;flex:none}
+details[open] summary::after{content:"−"}
+details .a{padding:0 4px 16px;color:var(--text2)}
+ul{margin:0;padding-left:20px;color:var(--text2)}
+li{margin:0 0 8px}
+.note{color:var(--muted);font-size:14px;margin-top:40px}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>상자 안의 빛은 왜 온도만으로 정해질까</h1>
+<p class="lede">닫힌 상자 안에서 빛과 벽이 에너지를 주고받으면 빛의 색 분포가 온도 하나로 정해집니다. 온도를 바꿔 가며 직접 확인해 보세요.</p>
+
+<h2>직접 움직여 보기</h2>
+<p>점 하나가 광자 하나입니다. 광자가 벽에 부딪히면 벽이 흡수했다가 새 파장으로 다시 내보내고, 점의 색이 바뀝니다.</p>
+
+<div class="ctl">
+  <label for="T">벽 온도</label>
+  <input type="range" id="T" min="1000" max="8000" step="100" value="5000">
+  <span class="readout"><span class="sw" id="sw"></span><span id="Tout">5000 K</span></span>
+</div>
+<div class="row" role="group" aria-label="온도 예시와 재생 제어">
+  <button type="button" data-t="1800">촛불 불꽃 약 1800 K</button>
+  <button type="button" data-t="2800">백열등 필라멘트 약 2800 K</button>
+  <button type="button" data-t="5800">태양 표면 약 5800 K</button>
+  <button type="button" id="pp" aria-pressed="false">일시정지</button>
+</div>
+
+<svg viewBox="0 0 680 230" role="img" aria-label="벽 온도가 T로 유지되는 닫힌 공동 안에서 광자가 움직이고 오른쪽 작은 구멍으로 일부가 빠져나가는 그림">
+  <rect id="cavfill" x="30" y="30" width="350" height="170" fill="#D85A30" fill-opacity=".07"/>
+  <path d="M380 105V30H30V200H380V125" fill="none" stroke="var(--muted)" stroke-width="9" stroke-linejoin="round"/>
+  <path id="wall" d="M380 105V30H30V200H380V125" fill="none" stroke="#D85A30" stroke-width="5" stroke-linejoin="round"/>
+  <g id="ph"></g>
+  <text class="lab" x="30" y="20">닫힌 공동 (벽 온도 T)</text>
+  <text class="labp" x="486" y="108">구멍으로 나온 빛</text>
+  <text class="labp" x="486" y="130">= 흑체복사</text>
+</svg>
+<div class="legend" aria-label="점 모양 설명">
+  <span><i class="dot hollow" style="border-color:#9B59FF"></i>자외선 (속이 빈 보라)</span>
+  <span><i class="dot" style="background:#3A5BFF"></i><i class="dot" style="background:#00CC00"></i><i class="dot" style="background:#FF7F00"></i>가시광선 (파장별 색)</span>
+  <span><i class="dot hollow" style="border-color:#A32D2D"></i>적외선 (속이 빈 붉은색)</span>
+</div>
+
+<svg viewBox="0 0 680 262" role="img" aria-label="선택한 온도의 플랑크 스펙트럼 곡선과 현재 광자들의 파장 분포">
+  <g id="vis"></g>
+  <path id="area" d="" fill="#D85A30" fill-opacity=".2"/>
+  <path id="curve" d="" fill="none" stroke="var(--text)" stroke-width="2.5"/>
+  <g id="rug"></g>
+  <line x1="60" y1="200" x2="640" y2="200" stroke="var(--muted)" stroke-width="1"/>
+  <g id="ticks"></g>
+  <line id="pk" x1="0" y1="40" x2="0" y2="200" stroke="var(--text2)" stroke-width="1" stroke-dasharray="4 4"/>
+  <text id="pkl" class="lab" x="0" y="30"></text>
+  <text class="lab" x="170" y="248" text-anchor="middle">가시광선</text>
+  <text class="lab" x="640" y="248" text-anchor="end">파장 (nm)</text>
+</svg>
+<p style="color:var(--text2);font-size:14px;margin-top:8px">곡선은 이 온도의 플랑크 스펙트럼이고, 곡선 아래 작은 막대는 지금 공동 안 광자들의 파장입니다. 곡선 높이는 각 온도의 최댓값을 1로 맞춘 상대값이라서 온도 사이의 세기 비교에는 아래 수치를 쓰세요.</p>
+
+<div class="stats">
+  <div><div class="k">자외선 에너지 비율</div><div class="v" id="m1"></div></div>
+  <div><div class="k">가시광선 에너지 비율</div><div class="v" id="m2"></div></div>
+  <div><div class="k">복사 세기 σT⁴</div><div class="v" id="m3"></div></div>
+</div>
+
+<h2>관찰하고 생각해 보기</h2>
+<p>먼저 스스로 답을 떠올려 본 다음 눌러서 확인하세요.</p>
+<details>
+  <summary>온도를 1000 K에서 8000 K까지 올리면 점의 색과 막대 위치는 어떻게 달라지나요?</summary>
+  <div class="a">낮은 온도에서는 대부분 적외선(속이 빈 붉은 원)이고, 온도가 오를수록 곡선의 봉우리가 짧은 파장 쪽으로 이동합니다. 가시광선 색이 늘고, 더 올라가면 자외선(보라 원)도 많아집니다. 봉우리 파장은 빈 변위 법칙 λmax = 2.898×10⁶ nm·K ÷ T로 정해지며, 5800 K에서는 약 500 nm입니다.</div>
+</details>
+<details>
+  <summary>개별 광자의 색은 계속 바뀌는데, 왜 전체 분포는 그대로일까요?</summary>
+  <div class="a">열평형은 입자가 멈춘 상태가 아니라 분포가 변하지 않는 동적 평형입니다. 어떤 파장 구간으로 들어오는 광자 수와 나가는 광자 수가 평균적으로 같아서 개별 사건은 쉼 없이 일어나도 순 변화는 0입니다. 기체 분자가 충돌하며 속도는 바뀌어도 속도 분포는 일정한 것과 같은 구조입니다.</div>
+</details>
+<details>
+  <summary>구멍으로 나온 빛은 밖에서 들어갔다가 반사되어 나온 것일까요?</summary>
+  <div class="a">아닙니다. 구멍으로 들어간 빛은 벽에서 여러 번 흡수되어 다시 구멍을 찾아 나올 확률이 사실상 0입니다. 그래서 구멍은 들어오는 빛을 모두 흡수하는 완전 흡수체로 보이고, 이것이 흑체라는 이름의 뜻입니다. 나오는 빛은 공동 안에 원래 있던 복사가 새어 나온 것이며, 안쪽 분포에서 편향 없이 뽑은 표본이라서 스펙트럼이 그대로 드러납니다.</div>
+</details>
+<details>
+  <summary>온도를 2배로 올리면 복사 세기는 몇 배가 될까요? 아래 수치로 확인해 보세요.</summary>
+  <div class="a">16배입니다. 복사 세기는 스테판-볼츠만 법칙 σT⁴에 따라 온도의 네제곱에 비례합니다. 2000 K에서 4000 K로 올리면 약 0.91 MW/m²에서 약 14.5 MW/m²가 됩니다.</div>
+</details>
+<details>
+  <summary>구멍으로 빛이 모두 빠져나가야 정확한 분포를 알 수 있을까요?</summary>
+  <div class="a">오히려 모두 빠져나가면 안 됩니다. 구멍이 벽 전체에 비해 충분히 작으면 빠져나가는 양은 벽이 계속 채워 주는 양에 비해 무시할 만해서 안쪽 평형이 유지됩니다. 측정이 대상을 바꾸지 않아야 정확한 분포를 얻을 수 있습니다.</div>
+</details>
+
+<h2>이 시뮬레이션에 대해</h2>
+<ul>
+  <li>광자의 파장은 현재 온도의 플랑크 분포(에너지 기준)에서 무작위로 뽑았습니다. 광자 개수 기준 분포와는 조금 다릅니다.</li>
+  <li>광자가 벽에 부딪힐 때마다 독립적으로 새 파장을 얻도록 단순화했습니다. 실제 벽에서는 원자와 에너지를 주고받는 과정이 훨씬 복잡합니다.</li>
+  <li>화면의 광자 수는 60개로 고정했지만, 실제 공동에서는 벽이 광자를 만들고 없애기 때문에 광자 수도 온도로 정해집니다.</li>
+  <li>구멍은 보기 쉽게 크게 그렸습니다. 실제 실험에서는 벽 전체 면적에 비해 아주 작아야 합니다.</li>
+</ul>
+<p class="note">개념을 보여 주는 모형이며 실제 측정 데이터가 아닙니다.</p>
+</main>
+
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg',HK=1.4388e7,N=60,T=5000,LP=580,BM=1;
+function $(i){return document.getElementById(i)}
+function col(T){var t=T/100,r,g,b;
+r=t<=66?255:329.698727446*Math.pow(t-60,-0.1332047592);
+g=t<=66?99.4708025861*Math.log(t)-161.1195681661:288.1221695283*Math.pow(t-60,-0.0755148492);
+b=t>=66?255:(t<=19?0:138.5177312231*Math.log(t-10)-305.0447927307);
+function c(v){return Math.max(0,Math.min(255,Math.round(v)))}
+return 'rgb('+c(r)+','+c(g)+','+c(b)+')'}
+function wl(l){var r=0,g=0,b=0,f;
+if(l<440){r=-(l-440)/60;b=1}else if(l<490){g=(l-440)/50;b=1}else if(l<510){g=1;b=-(l-510)/20}
+else if(l<580){r=(l-510)/70;g=1}else if(l<645){r=1;g=-(l-645)/65}else{r=1}
+if(l<420)f=0.4+0.6*(l-380)/40;else if(l>700)f=0.4+0.6*(750-l)/50;else f=1;
+function c(v){return Math.round(255*Math.pow(v*f,0.8))}
+return 'rgb('+c(r)+','+c(g)+','+c(b)+')'}
+function B(l){return 1/(Math.pow(l,5)*(Math.exp(HK/(l*T))-1))}
+function sample(){for(var i=0;i<1500;i++){var l=100+Math.random()*9900;if(Math.random()<B(l)/BM)return l}return LP}
+function px(l){return 60+l/3000*580}
+var vis=$('vis');
+[[380,450,'#7F00FF'],[450,495,'#0000FF'],[495,570,'#00CC00'],[570,590,'#FFEE00'],[590,620,'#FF7F00'],[620,750,'#FF0000']].forEach(function(b){
+var r=document.createElementNS(NS,'rect');
+r.setAttribute('x',px(b[0]));r.setAttribute('y',40);r.setAttribute('width',px(b[1])-px(b[0]));r.setAttribute('height',160);
+r.setAttribute('fill',b[2]);r.setAttribute('fill-opacity','0.22');vis.appendChild(r)});
+var tk=$('ticks');
+for(var l=0;l<=3000;l+=1000){var tx=document.createElementNS(NS,'text');
+tx.setAttribute('class','lab');tx.setAttribute('x',px(l));tx.setAttribute('y',222);
+tx.setAttribute('text-anchor',l===0?'start':(l===3000?'end':'middle'));tx.textContent=l;tk.appendChild(tx)}
+var cav={x0:30,x1:380,y0:30,y1:200,h0:105,h1:125,xo:470};
+var g=$('ph'),rug=$('rug'),P=[];
+function paint(p){var l=p.l,c=p.c;
+if(l<380){c.setAttribute('fill','none');c.setAttribute('stroke','#9B59FF');c.setAttribute('stroke-width','1.8');c.setAttribute('r',4)}
+else if(l>750){c.setAttribute('fill','none');c.setAttribute('stroke','#A32D2D');c.setAttribute('stroke-width','1.8');c.setAttribute('r',4)}
+else{c.setAttribute('fill',wl(l));c.setAttribute('stroke','none');c.setAttribute('r',4.5)}}
+function recolor(p){p.l=sample();paint(p)}
+var SP=2.2;
+function spawn(p){p.x=cav.x0+10+Math.random()*(cav.x1-cav.x0-20);p.y=cav.y0+10+Math.random()*(cav.y1-cav.y0-20);
+var a=Math.random()*6.2832;p.vx=SP*Math.cos(a);p.vy=SP*Math.sin(a);p.out=false}
+for(var i=0;i<N;i++){var c=document.createElementNS(NS,'circle');g.appendChild(c);var p={c:c};spawn(p);P.push(p);
+var ln=document.createElementNS(NS,'line');ln.setAttribute('y1',184);ln.setAttribute('y2',198);ln.setAttribute('stroke-width','2');rug.appendChild(ln);p.ln=ln}
+function reemit(p,nx,ny){var a=Math.atan2(ny,nx)+(Math.random()-0.5)*2.6;p.vx=SP*Math.cos(a);p.vy=SP*Math.sin(a);recolor(p)}
+function place(){for(var i=0;i<N;i++){P[i].c.setAttribute('cx',P[i].x.toFixed(1));P[i].c.setAttribute('cy',P[i].y.toFixed(1))}}
+function updRug(){for(var i=0;i<N;i++){var p=P[i],ln=p.ln;
+if(p.l>3000){ln.setAttribute('opacity','0');continue}
+var x=px(p.l).toFixed(1);ln.setAttribute('x1',x);ln.setAttribute('x2',x);ln.setAttribute('opacity','0.9');
+ln.setAttribute('stroke',p.l<380?'#9B59FF':(p.l>750?'#A32D2D':wl(p.l)))}}
+var running=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches),fr=0;
+function step(){
+if(running){
+for(var i=0;i<N;i++){var p=P[i];p.x+=p.vx;p.y+=p.vy;
+if(p.out){if(p.x>cav.xo||p.y<10||p.y>220)spawn(p)}
+else{
+if(p.x<cav.x0){p.x=cav.x0;reemit(p,1,0)}
+if(p.y<cav.y0){p.y=cav.y0;reemit(p,0,1)}
+if(p.y>cav.y1){p.y=cav.y1;reemit(p,0,-1)}
+if(p.x>cav.x1){if(p.y>cav.h0&&p.y<cav.h1){p.out=true}else{p.x=cav.x1;reemit(p,-1,0)}}}}
+place();
+if(++fr%6===0)updRug()}
+requestAnimationFrame(step)}
+function setPP(){var b=$('pp');b.textContent=running?'일시정지':'재생';b.setAttribute('aria-pressed',running?'false':'true')}
+$('pp').addEventListener('click',function(){running=!running;setPP()});
+function draw(){
+T=+$('T').value;var cc=col(T);
+$('Tout').textContent=T+' K';$('sw').style.background=cc;
+$('wall').setAttribute('stroke',cc);$('cavfill').setAttribute('fill',cc);
+LP=2897771/T;BM=B(LP);
+for(var i=0;i<N;i++)recolor(P[i]);
+var d='';
+for(var l=100;l<=3000;l+=10){var y=200-B(l)/BM*160;d+=(l===100?'M':'L')+px(l).toFixed(1)+' '+y.toFixed(1)}
+$('curve').setAttribute('d',d);
+var ar=$('area');ar.setAttribute('d',d+'L'+px(3000)+' 200L'+px(100)+' 200Z');ar.setAttribute('fill',cc);
+var x=px(LP),pl=$('pkl');
+$('pk').setAttribute('x1',x);$('pk').setAttribute('x2',x);
+pl.setAttribute('x',x+(x>420?-6:6));pl.setAttribute('text-anchor',x>420?'end':'start');
+pl.textContent='λmax ≈ '+Math.round(LP)+' nm';
+var u=0,v=0,r=0;
+for(var l2=50;l2<=30000;l2+=10){var b=B(l2);if(l2<380)u+=b;else if(l2<=750)v+=b;else r+=b}
+var s=u+v+r;
+$('m1').textContent=Math.round(u/s*100)+' %';
+$('m2').textContent=Math.round(v/s*100)+' %';
+var pw=5.670374e-8*Math.pow(T,4)/1e6;
+$('m3').textContent=(pw<1?pw.toFixed(2):pw.toFixed(1))+' MW/m²';
+place();updRug()}
+$('T').addEventListener('input',draw);
+Array.prototype.forEach.call(document.querySelectorAll('button[data-t]'),function(b){
+b.addEventListener('click',function(){$('T').value=b.getAttribute('data-t');draw()})});
+setPP();draw();step();
+})();
+</script>
+</body>
+</html>
