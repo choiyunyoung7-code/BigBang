@@ -1,0 +1,819 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>우주배경복사 이퀄라이저</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* Layout: 강의 슬라이드 양식(흰 바탕·금색 라벨·명조 제목·회청색 카드·남색)을 따른 한 화면 실습 도구.
+   왼쪽 하늘 지도, 오른쪽 이퀄라이저, 아래 파워 스펙트럼. */
+:root{
+  --bg:#ffffff;
+  --card:#eef1f7;
+  --ink:#1c2340;
+  --muted:#5d6580;
+  --line:#d5dae7;
+  --gold:#b8862b;
+  --navy:#1e2a55;
+  --accent:#c0392b;
+  --target:#2f6db5;
+  --good:#2e8b57;
+  --display:"Nanum Myeongjo","AppleMyungjo","Batang",serif;
+  --body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12162a;--card:#1c2240;--ink:#e8ebf5;--muted:#a3abc6;--line:#323a5e;
+  --gold:#d9a94a;--navy:#8fa6e8;--accent:#ff7a66;--target:#7fb2ff;--good:#5fd08f;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12162a;--card:#1c2240;--ink:#e8ebf5;--muted:#a3abc6;--line:#323a5e;
+  --gold:#d9a94a;--navy:#8fa6e8;--accent:#ff7a66;--target:#7fb2ff;--good:#5fd08f;color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.eyebrow{font-family:Calibri,Carlito,var(--body);font-size:14px;font-weight:700;color:var(--gold);letter-spacing:.04em}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(28px,4vw,40px);line-height:1.25;margin:4px 0 0;text-wrap:balance}
+h2{font-family:var(--display);font-weight:800;font-size:20px;margin:0;text-wrap:balance}
+.analogy{background:var(--card);border-radius:14px;padding:16px 20px;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:start}
+.analogy .tag{background:var(--navy);color:var(--bg);font-weight:700;border-radius:999px;padding:2px 14px;font-size:14px;white-space:nowrap}
+.analogy ul{margin:0;padding-left:18px}
+.analogy li{margin:2px 0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{font:inherit;font-weight:700;border:1.5px solid var(--navy);background:transparent;color:var(--navy);border-radius:999px;padding:6px 18px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--navy);color:var(--bg)}
+.tab:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px}
+@media (max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+.panel{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.maps{display:grid;grid-template-columns:1fr;gap:12px}
+.maps.two{grid-template-columns:1fr 1fr}
+figure{margin:0;display:flex;flex-direction:column;gap:6px}
+figcaption{font-size:14px;font-weight:700;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+canvas.sky{width:100%;aspect-ratio:1/1;max-width:100%;border-radius:10px;display:block;background:var(--card)}
+.legend{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.legend .bar{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,#1b3a8a,#4f86c6,#f3f4f6,#f2994a,#b2182b)}
+.note{font-size:14px;color:var(--muted);margin:0}
+
+.eq{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;align-items:end}
+.band{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.band output{font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:700}
+input.v{writing-mode:vertical-lr;direction:rtl;width:30px;height:180px;accent-color:var(--accent);cursor:pointer;margin:0}
+.band .deg{font-size:13px;font-weight:700;color:var(--navy)}
+.band .ell{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.eqaxis{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--muted);border-top:1px solid var(--line);padding-top:6px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-size:14px;font-weight:500;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
+.btn:hover{border-color:var(--navy)}
+.btn.primary{background:var(--navy);color:var(--bg);border-color:var(--navy)}
+label.chk{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+
+.spec svg{width:100%;height:auto;display:block}
+.specwrap{overflow-x:auto}
+.score{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.meter{flex:1;min-width:160px;height:14px;border-radius:7px;background:var(--card);overflow:hidden}
+.meter span{display:block;height:100%;width:0;background:var(--gold);transition:width .25s}
+.meter span.ok{background:var(--good)}
+.scoreNum{font-weight:700;font-variant-numeric:tabular-nums;min-width:4.5em}
+.reveal{background:var(--card);border-radius:10px;padding:12px 16px;font-size:15px}
+.reveal b{color:var(--navy)}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.tip{border-top:3px solid var(--gold);padding-top:8px;font-size:15px}
+.tip b{display:block;font-family:var(--display);font-size:17px;margin-bottom:2px}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:820px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wcard{background:var(--card);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.wcard.sum{box-shadow:inset 0 0 0 2px var(--gold)}
+.wcard h3{font-family:var(--display);font-size:17px;margin:0;line-height:1.3}
+.wcard .sub{font-size:13px;color:var(--muted)}
+.wcard canvas{width:100%;aspect-ratio:1/1;max-width:100%;border-radius:8px;display:block}
+.wcard svg{width:100%;height:auto;display:block}
+.wcard .btn{align-self:flex-start}
+.sound{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px}
+@media (max-width:820px){.sound{grid-template-columns:minmax(0,1fr)}}
+.tones{display:flex;flex-direction:column;gap:10px}
+.tone{background:var(--card);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.tone .dot{width:14px;height:14px;border-radius:50%}
+.tone .nm{font-weight:700}.tone .nm small{font-weight:400;color:var(--muted);margin-left:6px;font-variant-numeric:tabular-nums}
+.tone output{font-weight:700;font-variant-numeric:tabular-nums;min-width:2.5em;text-align:right}
+.tone input{grid-column:1/-1;width:100%;margin:0}
+.tone svg{grid-column:1/-1;width:100%;height:auto;display:block}
+.view{display:flex;flex-direction:column;gap:10px;min-width:0}
+.view h3{font-family:var(--display);font-size:17px;margin:0}
+.view svg{width:100%;height:auto;display:block;background:var(--card);border-radius:10px}
+.cmpwrap{overflow-x:auto}
+table.cmp{border-collapse:collapse;width:100%;min-width:560px;font-size:15px}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.cmp thead th{font-family:var(--display);font-size:16px;color:var(--navy);border-bottom:2px solid var(--navy)}
+table.cmp tbody th{color:var(--muted);font-weight:500;white-space:nowrap}
+.flash{color:var(--good);font-weight:700}
+.check{border:1.5px dashed var(--gold);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+.check .ck{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.check .ck b{font-family:var(--display);font-size:18px}
+.check .ck span{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.q{display:flex;flex-direction:column;gap:8px}
+.q p{margin:0;font-weight:500}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.opt{font:inherit;font-size:15px;text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer}
+.opt:hover{border-color:var(--navy)}
+.opt.right{border-color:var(--good);color:var(--good);font-weight:700}
+.opt.wrong{border-color:var(--accent);color:var(--accent)}
+.opt:disabled{cursor:default}
+.fb{margin:0;font-size:15px;padding:8px 12px;border-radius:8px;background:var(--card)}
+.fb.ok{border-left:4px solid var(--good)}
+.fb.no{border-left:4px solid var(--accent)}
+.total{background:var(--card);border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.total b{font-family:var(--display);font-size:20px}
+.story{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:820px){.story{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.story{grid-template-columns:minmax(0,1fr)}}
+.story li{display:flex;gap:10px;align-items:flex-start;min-width:0}
+.story .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--navy);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:14px}
+.story b{display:block;font-family:var(--display);font-size:16px}
+.story p{margin:0;font-size:14px}
+.origin{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px}
+@media (max-width:820px){.origin{grid-template-columns:minmax(0,1fr)}}
+.origin svg{width:100%;height:auto;display:block;background:var(--card);border-radius:10px}
+.oclock{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.oclock b{font-family:var(--display);font-size:22px;font-variant-numeric:tabular-nums}
+#oSlider{width:100%;accent-color:var(--accent)}
+.oticks{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.explain{border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:14px 0}.explain h3{margin:0 0 8px}.explain p{margin:8px 0;font-size:15px}.ptab{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}.ptab th,.ptab td{border:1px solid var(--line);padding:6px 8px;text-align:left}.ptab th{background:var(--card)}
+.onote{background:var(--card);border-radius:10px;padding:12px 16px;font-size:15px;margin:0}
+.onote b{color:var(--navy)}
+@media (prefers-reduced-motion:reduce){.meter span{transition:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">4강 · 빅뱅 우주론 — 우주배경복사</div>
+    <h1>우주배경복사 이퀄라이저</h1>
+  </header>
+
+  <section class="panel" aria-labelledby="sndTitle">
+    <div class="eyebrow">STEP 1</div>
+    <h2 id="sndTitle">먼저 들어 보기: 화음 하나를 이퀄라이저로 나누기</h2>
+    <p class="note">저음·중음·고음 세 소리가 겹치면 귀에는 하나의 화음으로, 화면에는 하나의 복잡한 파형으로 보입니다. 이퀄라이저는 이 파형을 다시 음높이별로 나눠, 각 소리가 얼마나 센지 막대로 보여 줍니다. 슬라이더로 세 소리가 공기를 얼마나 크게 출렁이게 하는지(진폭)를 바꾸며 들어 보세요.</p>
+    <div class="sound">
+      <div class="tones" id="tones"></div>
+      <div class="view">
+        <h3>겹친 소리의 파형 (0.02초)</h3>
+        <svg id="sumWave" viewBox="0 0 600 170" role="img" aria-label="세 소리가 겹친 파형"></svg>
+        <h3>이퀄라이저 화면 (소리의 세기)</h3>
+        <svg id="sndEq" viewBox="0 0 600 200" role="img" aria-label="음높이별 소리 세기 막대"></svg>
+        <p class="note">슬라이더는 출렁이는 폭을, 막대는 그 폭을 제곱한 <b>세기</b>를 보여 줍니다. 폭이 2배가 되면 세기는 4배가 됩니다. 슬라이더를 100에서 50으로 줄이면 막대가 4분의 1로 낮아지는 것을 확인해 보세요. 아래 파워 스펙트럼도 같은 방법으로 그립니다.</p>
+        <div class="btns">
+          <button class="btn primary" id="sndPlay">소리 듣기</button>
+          <button class="btn" data-snd="chord">화음 (셋 다)</button>
+          <button class="btn" data-snd="low">저음만</button>
+          <button class="btn" data-snd="high">고음만</button>
+          <button class="btn" id="sndPhase">출발점(위상) 섞기</button>
+        </div>
+        <p class="note" id="sndNote">「출발점(위상) 섞기」는 세 소리가 출발하는 때만 서로 엇갈리게 바꿉니다. 누르기 전에 파형과 막대가 어떻게 될지 짝과 먼저 예상해 보세요.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="cmpTitle">
+    <div class="eyebrow">STEP 2</div>
+    <h2 id="cmpTitle">소리와 우주배경복사, 무엇이 같을까?</h2>
+    <div class="cmpwrap">
+      <table class="cmp">
+        <thead><tr><th scope="col"></th><th scope="col">소리 (화음)</th><th scope="col">우주배경복사</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">파동이 퍼진 곳</th><td>공기</td><td>38만 년 전, 빛과 보통 물질이 뒤섞인 뜨거운 우주. 실제로 소리 파동이 퍼졌습니다.</td></tr>
+          <tr><th scope="row">겹친 결과</th><td>하나의 복잡한 파형</td><td>하나의 얼룩 지도</td></tr>
+          <tr><th scope="row">나누는 기준</th><td>음높이 (Hz): 낮은음 ↔ 높은음</td><td>얼룩 크기 (°): 큰 얼룩 ↔ 작은 얼룩</td></tr>
+          <tr><th scope="row">나눈 그래프</th><td>이퀄라이저 막대</td><td>파워 스펙트럼</td></tr>
+          <tr><th scope="row">막대(곡선)의 높이</th><td>세기 = 공기가 출렁이는 폭²</td><td>파워 = 온도 얼룩의 폭² (단위 μK²)</td></tr>
+          <tr><th scope="row">같은 그래프, 다른 모양</th><td>「출발점(위상) 섞기」: 파형은 달라도 같은 소리</td><td>「같은 우주, 다른 하늘」: 무늬는 달라도 같은 스펙트럼</td></tr>
+          <tr><th scope="row">그래프로 알 수 있는 것</th><td>어떤 악기, 어떤 화음인지</td><td>우주의 모양과 재료 (평탄한지, 보통 물질이 얼마나 있는지)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="analogy" aria-label="비유">
+    <span class="tag">비유</span>
+    <ul>
+      <li>음악 앱의 이퀄라이저는 소리를 낮은음·높은음으로 나눠 각각의 세기를 보여 줍니다.</li>
+      <li>우주배경복사의 얼룩도 크기별로 나눠, 각 크기의 얼룩이 얼마나 진한지 잽니다.</li>
+      <li>왼쪽 = 큰 얼룩, 오른쪽 = 작은 얼룩. 이 그래프의 이름이 <b>파워 스펙트럼</b>입니다.</li>
+    </ul>
+  </section>
+
+  <section class="panel" aria-labelledby="stripTitle">
+    <div class="eyebrow">STEP 3</div>
+    <h2 id="stripTitle">파동 하나씩, 그리고 모두 합치기</h2>
+    <p class="note">한 가지 크기의 파동만 있으면 하늘에는 같은 크기의 얼룩만 생기고, 파워 스펙트럼에는 봉우리 하나만 섭니다. 실제 우주배경복사는 여러 크기의 파동이 겹친 하늘이며, 파워 스펙트럼은 그 하늘을 다시 크기별로 나눠 본 것입니다. 이퀄라이저가 음악을 음높이별로 나누는 것과 같습니다.</p>
+    <div class="strip" id="strip"></div>
+  </section>
+
+  <div><div class="eyebrow">STEP 4</div><h2>신비의 하늘 맞히기</h2></div>
+  <div class="tabs" role="tablist" hidden>
+    <button class="tab" role="tab" id="tabFree" aria-selected="true">자유 연습</button>
+    <button class="tab" role="tab" id="tabQuiz" aria-selected="false">신비의 하늘 맞히기</button>
+  </div>
+
+  <div class="main">
+    <section class="panel">
+      <div class="maps" id="maps">
+        <figure>
+          <figcaption><span>내가 만든 하늘</span><span>약 38° × 38°</span></figcaption>
+          <canvas class="sky" id="skyMine" width="256" height="256" aria-label="이퀄라이저 설정으로 만든 우주배경복사 얼룩 지도"></canvas>
+        </figure>
+        <figure id="figTarget" hidden>
+          <figcaption><span>신비의 하늘 (시뮬레이션)</span><span id="targetName">?</span></figcaption>
+          <canvas class="sky" id="skyTarget" width="256" height="256" aria-label="맞혀야 할 우주배경복사 얼룩 지도"></canvas>
+        </figure>
+      </div>
+      <div class="legend"><span>차가움</span><span class="bar"></span><span>뜨거움</span></div>
+      <p class="note" id="mapNote">슬라이더를 움직이면 그 크기의 얼룩만 진해지거나 옅어집니다. 「새 하늘」을 누르면 같은 설정으로 다른 하늘을 만듭니다.</p>
+    </section>
+
+    <section class="panel">
+      <h2 id="eqTitle">얼룩 크기별 세기</h2>
+      <div class="eq" id="eq"></div>
+      <div class="eqaxis"><span>← 큰 얼룩</span><span>작은 얼룩 →</span></div>
+
+      <div class="btns" id="freeBtns">
+        <button class="btn primary" data-preset="real">실제 우주</button>
+        <button class="btn" data-preset="big">큰 얼룩만</button>
+        <button class="btn" data-preset="small">작은 얼룩만</button>
+        <button class="btn" data-preset="flat">모두 같게</button>
+        <button class="btn" data-preset="zero">모두 끄기</button>
+        <button class="btn" id="reseed1">새 하늘</button>
+      </div>
+      <label class="chk" id="overlayWrap"><input type="checkbox" id="overlay"> 실제 우주 곡선 겹쳐 보기</label>
+
+      <div id="quizBox" hidden>
+        <div class="score">
+          <span>닮은 정도</span>
+          <div class="meter"><span id="meterBar"></span></div>
+          <span class="scoreNum" id="scoreNum">0점</span>
+        </div>
+        <div class="btns" style="margin-top:10px">
+          <button class="btn primary" id="newQuiz">새 문제</button>
+          <button class="btn" id="hint">힌트: 곡선 보기</button>
+          <button class="btn" id="showAns">정답 공개</button>
+          <button class="btn" id="reTarget">같은 우주, 다른 하늘</button>
+        </div>
+        <div class="reveal" id="reveal" hidden style="margin-top:10px"></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel spec">
+    <h2>파워 스펙트럼</h2>
+    <div class="specwrap"><svg id="spec" viewBox="0 0 900 300" role="img" aria-label="파워 스펙트럼 그래프"></svg></div>
+    <p class="note">가로축은 얼룩의 크기(하늘에서 보이는 각도)입니다. 오른쪽으로 갈수록 작은 얼룩이며, 금색 띠가 약 1°(보름달 두 개 정도) 부근입니다. 세로축은 그 크기 얼룩의 세기(μK²)입니다.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="originTitle">
+    <div class="eyebrow">STEP 5</div>
+    <h2 id="originTitle">얼룩은 어떻게 생겼을까?</h2>
+    <ol class="story">
+      <li><span class="n">1</span><div><b>씨앗</b><p>급팽창이 우주 곳곳에 아주 작은 밀도 차이를 남겼습니다. 밀도가 조금 높은 곳은 중력 우물이 됩니다. 큰 우물과 작은 우물이 거의 같은 세기로 섞여 있습니다.</p></div></li>
+      <li><span class="n">2</span><div><b>출렁임</b><p>중력은 우물 속으로 끌어당기고 빛의 압력은 다시 밀어냅니다. 작은 우물일수록 빨리 출렁입니다. 실로폰의 짧은 건반이 빨리 떨리는 것과 같습니다.</p></div></li>
+      <li><span class="n">3</span><div><b>찰칵!</b><p>38만 년, 빛이 풀려나며 그 순간의 출렁임이 사진처럼 남았습니다. 이 사진이 우주배경복사입니다.</p></div></li>
+      <li><span class="n">4</span><div><b>봉우리</b><p>그 순간 마침 가장 크게 출렁이던 크기는 봉우리가, 출렁임이 0을 지나던 크기는 골짜기가 됩니다.</p></div></li>
+    </ol>
+    <div class="oclock"><b id="oTime">급팽창 직후</b><span class="note">시간을 움직여 보세요</span></div>
+    <input type="range" id="oSlider" min="0" max="100" value="0" aria-label="시간">
+    <div class="oticks"><span>급팽창 직후</span><span>19만 년</span><span>38만 년 (찰칵!)</span></div>
+    <div class="btns"><button class="btn primary" id="oPlay">재생</button><button class="btn" id="oSnap">38만 년으로 (사진 찍기)</button><button class="btn" id="oReset">처음으로</button></div>
+    <div class="view"><h3>바리온 용수철: 큰 우물과 작은 우물</h3>
+      <svg id="spring" viewBox="0 70 600 286" role="img" aria-label="중력 우물 속에서 스프링에 매달린 공이 출렁이는 모습"></svg>
+      <p class="note">공(보통 물질)은 암흑물질이 만든 그릇의 중력에 끌려 가운데로 모이고, 용수철(빛의 압력)은 다시 밀어 퍼지게 합니다. 그래서 공들이 모였다 퍼졌다 출렁입니다. 그릇이 좁을수록(작은 우물) 더 빨리 출렁입니다. 38만 년에 빛이 떠나면 용수철이 사라지고, 그 순간 공이 모여 있던 정도가 얼룩으로 남습니다.</p>
+    </div>
+    <div class="origin">
+      <div class="view"><h3>크기별 우물의 출렁임</h3><svg id="osc" viewBox="0 0 600 430" role="img" aria-label="크기별 우물이 출렁이는 모습"></svg></div>
+      <figure><figcaption><span>그 순간의 하늘</span><span>약 38° × 38°</span></figcaption><canvas class="sky" id="skyO" width="256" height="256" aria-label="선택한 시각의 하늘 얼룩 지도"></canvas><div class="legend"><span>차가움</span><span class="bar"></span><span>뜨거움</span></div></figure>
+    </div>
+    <div class="view"><h3>그 순간의 파워 스펙트럼</h3><div class="specwrap"><svg id="oSpec" viewBox="0 0 900 260" role="img" aria-label="선택한 시각의 파워 스펙트럼" style="background:transparent"></svg></div></div>
+    <p class="onote" id="oNote"></p>
+    <div class="explain">
+      <h3>한 장의 사진, 여러 봉우리</h3>
+      <p>봉우리마다 <b>서로 다른 크기의 우물</b>이 찍혀 있습니다. 모든 우물이 함께 출렁이기 시작했지만, 작은 우물일수록 빨리 출렁이므로 38만 년이라는 같은 순간에 도달한 단계가 다릅니다.</p>
+      <table class="ptab"><tr><th>봉우리</th><th>우물 크기</th><th>38만 년까지</th><th>찍힌 모습</th></tr>
+        <tr><td>제1 (약 1°)</td><td>기준</td><td>반 번 출렁임</td><td>처음으로 꽉 눌림 (압축)</td></tr>
+        <tr><td>제2 (약 0.33°)</td><td>약 1/2</td><td>한 번 출렁임</td><td>눌렸다가 활짝 펴짐 (팽창)</td></tr>
+        <tr><td>제3 (약 0.22°)</td><td>약 1/3</td><td>한 번 반 출렁임</td><td>두 번째로 꽉 눌림 (압축)</td></tr></table>
+      <p>그 사이 크기는 사진을 찍는 순간 출렁임이 0을 지나던 중이라 골짜기가 됩니다. 길이가 다른 그네 여러 개를 한꺼번에 밀고 한 순간에 찍은 사진과 같습니다. 맨 끝까지 올라가 있는 그네들은 서로 길이가 다른 그네입니다.</p>
+      <p>제1 봉우리의 크기는 <b>소리가 38만 년 동안 갈 수 있는 거리</b>입니다. 지금 크기로 약 5억 광년이며, 은하 지도에 남은 BAO 고리와 같은 길이입니다.</p>
+    </div>
+    <div class="explain">
+      <h3>보통 물질의 양 바꿔 보기: 봉우리 높이로 재는 저울</h3>
+      <label for="bS" class="note" style="font-weight:700;color:var(--ink)">보통 물질: <span id="bOut">우리 우주 (약 5%)</span></label>
+      <input type="range" id="bS" min="0" max="0.6" step="0.05" value="0.3" aria-label="보통 물질의 양" style="display:block;width:100%">
+      <div class="oticks"><span>없음</span><span>우리 우주</span><span>2배</span></div>
+      <div class="specwrap"><svg id="bSpec" viewBox="0 0 900 260" role="img" aria-label="보통 물질의 양에 따른 38만 년의 파워 스펙트럼" style="background:transparent"></svg></div>
+      <p class="onote" id="bNote"></p>
+      <p>보통 물질은 <b>무게는 있지만 되미는 힘(압력)이 거의 없습니다.</b> 용수철에 무거운 추를 매달면 용수철이 늘어나 출렁임의 중심이 아래로 내려가는 것과 같습니다. 그래서 눌리는 쪽은 더 깊이 눌리고, 펴지는 쪽은 덜 펴집니다. 눌린 봉우리(제1·제3)는 높아지고 펴진 봉우리(제2)는 낮아집니다.</p>
+      <p>따라서 <b>제1 봉우리와 제2 봉우리의 높이 차이</b>를 보면 보통 물질이 얼마나 있는지 알 수 있습니다. 관측으로 잰 값은 우주의 약 5%이고, 처음 3분 동안 만들어진 중수소의 양으로 잰 값과 같습니다. 서로 전혀 다른 두 방법이 같은 답을 냈습니다.</p>
+    </div>
+    <p class="note">이해를 돕기 위해 단순화한 모형입니다. 봉우리의 위치와 모양은 실제 관측과 비슷하게 맞추었습니다.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="curvTitle">
+    <div class="eyebrow">STEP 6</div>
+    <h2 id="curvTitle">우주의 모양에 따라 달라 보이는 하늘</h2>
+    <p class="note">38만 년에 생긴 얼룩의 실제 크기는 어느 우주에서나 같습니다. 그런데 빛이 138억 년 동안 지나온 공간이 휘어 있으면, 얼룩이 돋보기나 오목 렌즈로 본 것처럼 크게 또는 작게 보입니다. 슬라이더로 우주의 모양을 바꿔 보세요.</p>
+    <label for="kS" class="note" style="font-weight:700;color:var(--ink)">우주의 모양: <span id="kOut">평탄한 우주</span></label>
+    <input type="range" id="kS" min="-100" max="100" value="0" style="width:100%;accent-color:var(--accent)">
+    <div class="oticks"><span>말안장처럼 휘어짐 (열린 우주)</span><span>평탄</span><span>공처럼 휘어짐 (닫힌 우주)</span></div>
+    <div class="origin">
+      <div class="view"><h3>빛이 지나온 길</h3><svg id="lens" viewBox="0 0 600 310" role="img" aria-label="우주의 모양에 따라 휘는 빛의 길"></svg></div>
+      <figure><figcaption><span>우리가 보는 하늘</span><span id="kPeak"></span></figcaption><canvas class="sky" id="skyK" width="256" height="256" aria-label="선택한 모양의 우주에서 보이는 하늘"></canvas></figure>
+    </div>
+    <div class="specwrap"><svg id="kSpec" viewBox="0 0 900 250" role="img" aria-label="우주의 모양에 따른 파워 스펙트럼"></svg></div>
+
+    <div class="view" style="border-top:1px solid var(--line);padding-top:14px">
+      <h3>연습: 어떤 모양의 우주일까?</h3>
+      <p class="note">왼쪽은 평탄한 우주의 하늘(기준), 오른쪽은 문제 하늘입니다. 두 하늘의 얼룩 크기를 비교해 골라 보세요.</p>
+      <div class="maps two">
+        <figure><figcaption><span>기준: 평탄한 우주</span></figcaption><canvas class="sky" id="skyRef" width="256" height="256" aria-label="평탄한 우주의 하늘"></canvas></figure>
+        <figure><figcaption><span>문제 하늘</span><span id="kQn"></span></figcaption><canvas class="sky" id="skyQ" width="256" height="256" aria-label="모양을 맞혀야 할 우주의 하늘"></canvas></figure>
+      </div>
+      <div class="btns"><button class="btn" data-guess="-1">열린 우주 (말안장)</button><button class="btn" data-guess="0">평탄한 우주</button><button class="btn" data-guess="1">닫힌 우주 (공)</button><button class="btn primary" id="kNext">다음 하늘</button></div>
+      <p class="onote" id="kFb">얼룩이 기준보다 크면, 작으면, 비슷하면 각각 어떤 우주일까요?</p>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="cmbSndTitle">
+    <div class="eyebrow">STEP 7</div>
+    <h2 id="cmbSndTitle">마지막으로 들어 보기: 우주배경복사를 화음으로</h2>
+    <p class="note">STEP 1에서는 화음을 이퀄라이저로 나눴습니다. 이번에는 거꾸로, 우주배경복사의 파워 스펙트럼을 이퀄라이저 설정으로 삼아 소리를 만듭니다. 얼룩 크기의 번호 ℓ을 그대로 진동수(Hz)로 옮겼습니다. 제1 봉우리 ℓ ≈ 220은 220 Hz, 피아노의 「라(A3)」 음입니다.</p>
+    <div class="btns">
+      <button class="btn primary" id="cPlay">소리 듣기</button>
+      <button class="btn" data-cmb="real">실제 우주</button>
+      <button class="btn" data-cmb="closed">닫힌 우주</button>
+      <button class="btn" data-cmb="open">열린 우주</button>
+      <button class="btn" data-cmb="baryon">보통 물질이 많은 우주</button>
+      <button class="btn" data-cmb="flat">봉우리 없는 하늘</button>
+      <button class="btn" data-cmb="mine">STEP 4의 내 이퀄라이저</button>
+    </div>
+    <div class="view"><h3 id="cmbEqTitle">우주배경복사 이퀄라이저 (실제 우주)</h3>
+      <div class="specwrap"><svg id="cmbEq" viewBox="0 0 900 250" role="img" aria-label="우주배경복사 파워 스펙트럼을 소리의 이퀄라이저로 바꾼 막대"></svg></div>
+    </div>
+    <p class="onote" id="cmbNote"></p>
+    <p class="note">실제 아기 우주의 소리는 한 번 출렁이는 데 수십만 년이 걸려, 사람이 들을 수 있는 소리보다 약 50옥타브나 낮았습니다. 여기서는 들을 수 있도록 ℓ 값을 그대로 Hz로 옮겨 높였습니다. 막대 높이는 STEP 1처럼 세기(출렁임 폭의 제곱)입니다.</p>
+  </section>
+
+  <section class="tips" aria-label="짝과 이야기해 볼 질문">
+    <div class="tip"><b>1. 같은 우주, 다른 하늘</b>「같은 우주, 다른 하늘」을 여러 번 눌러 보세요. 무늬는 매번 다른데 무엇이 같을까요?</div>
+    <div class="tip"><b>2. 첫 번째 봉우리</b>실제 우주에서 가장 진한 얼룩은 약 1° 크기입니다. 이 크기가 우주가 평탄하다는 증거가 됩니다.</div>
+    <div class="tip"><b>3. 작은 얼룩이 사라지는 이유</b>0.2°보다 작은 얼룩은 왜 옅어질까요? 빛이 재결합 직전 이리저리 부딪혀 작은 무늬가 뭉개졌기 때문입니다.</div>
+  </section>
+</div>
+
+<script>
+(function(){
+const BANDS=[10,40,100,220,400,540,800,1200];
+const MAXD=6000; // μK², 슬라이더 100 = 6000
+const PRESETS={
+  real:[1000,1150,2800,5700,1800,2550,2450,1100],
+  big:[5200,4200,2200,800,300,150,80,40],
+  small:[150,200,300,600,1500,3000,4500,5200],
+  flat:[3000,3000,3000,3000,3000,3000,3000,3000],
+  zero:[0,0,0,0,0,0,0,0]
+};
+const MYSTERY=[
+  {name:"실제 우주",vals:PRESETS.real,text:"첫 번째 봉우리가 약 1°(ℓ≈220)에 있는 우리 우주입니다. 이 위치가 우주가 평탄하다는 것을 알려 줍니다."},
+  {name:"닫힌 우주",vals:[1000,1600,5700,2600,1400,1900,1100,500],text:"공간이 공처럼 휘어 있으면 얼룩이 크게 보여, 첫 번째 봉우리가 왼쪽(큰 얼룩 쪽)으로 옮겨 갑니다."},
+  {name:"열린 우주",vals:[900,1000,1300,2400,5600,2300,2400,1500],text:"공간이 말안장처럼 휘어 있으면 얼룩이 작게 보여, 첫 번째 봉우리가 오른쪽(작은 얼룩 쪽)으로 옮겨 갑니다."},
+  {name:"보통 물질이 많은 우주",vals:[1000,1150,2900,6000,1200,1700,3000,900],text:"보통 물질(중입자)이 많으면 홀수 번째 봉우리는 더 높아지고 짝수 번째 봉우리는 낮아집니다."},
+  {name:"큰 얼룩만 있는 우주",vals:PRESETS.big,text:"소리로 치면 저음만 있는 음악입니다. 지도에 크고 흐릿한 얼룩만 보입니다."}
+];
+const N=256, LPERK=9.4;
+
+// 난수와 FFT
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+function fft1(re,im,inv){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t;}}
+  for(let len=2;len<=n;len<<=1){const a=(inv?2:-2)*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a);
+    for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let k=0;k<len/2;k++){const p=i+k,q=p+len/2;const tr=re[q]*cr-im[q]*ci,ti=re[q]*ci+im[q]*cr;
+      re[q]=re[p]-tr;im[q]=im[p]-ti;re[p]+=tr;im[p]+=ti;const nr=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=nr;}}}}
+const rowR=new Float64Array(N),rowI=new Float64Array(N);
+function ifft2(re,im){
+  for(let y=0;y<N;y++){for(let x=0;x<N;x++){rowR[x]=re[y*N+x];rowI[x]=im[y*N+x];}fft1(rowR,rowI,true);for(let x=0;x<N;x++){re[y*N+x]=rowR[x];im[y*N+x]=rowI[x];}}
+  for(let x=0;x<N;x++){for(let y=0;y<N;y++){rowR[y]=re[y*N+x];rowI[y]=im[y*N+x];}fft1(rowR,rowI,true);for(let y=0;y<N;y++){re[y*N+x]=rowR[y];im[y*N+x]=rowI[y];}}}
+
+// 격자의 다중극 ℓ
+const KR=new Float64Array(N*N);
+for(let y=0;y<N;y++)for(let x=0;x<N;x++){const kx=x<N/2?x:x-N,ky=y<N/2?y:y-N;KR[y*N+x]=Math.hypot(kx,ky);}
+let noiseR,noiseI;
+function makeNoise(seed){const r=rng(seed);noiseR=new Float64Array(N*N);noiseI=new Float64Array(N*N);
+  for(let i=0;i<N*N;i++){const u=Math.max(r(),1e-12),v=r();const m=Math.sqrt(-2*Math.log(u));noiseR[i]=m*Math.cos(2*Math.PI*v);noiseI[i]=m*Math.sin(2*Math.PI*v);}}
+
+// 밴드 값에서 D(ℓ) 보간
+const LX=BANDS.map(Math.log10);
+function Dof(vals,l){
+  const x=Math.log10(l);
+  if(x<=LX[0])return vals[0];
+  if(x>=LX[7])return vals[7]*Math.pow(1200/l,4);
+  let i=0;while(x>LX[i+1])i++;
+  const t=(x-LX[i])/(LX[i+1]-LX[i]),s=(1-Math.cos(Math.PI*t))/2;
+  return vals[i]*(1-s)+vals[i+1]*s;}
+
+const fr=new Float64Array(N*N),fi=new Float64Array(N*N);
+function field(vals){
+  for(let i=0;i<N*N;i++){const k=KR[i];if(k<0.5){fr[i]=0;fi[i]=0;continue;}
+    const a=Math.sqrt(Math.max(Dof(vals,k*LPERK),0))/k;fr[i]=noiseR[i]*a;fi[i]=noiseI[i]*a;}
+  ifft2(fr,fi);return Float64Array.from(fr);}
+
+const STOPS=[[-1,[27,58,138]],[-.5,[79,134,198]],[0,[243,244,246]],[.5,[242,153,74]],[1,[178,24,43]]];
+function col(t){t=Math.max(-1,Math.min(1,t));let i=0;while(t>STOPS[i+1][0])i++;const [a,ca]=STOPS[i],[b,cb]=STOPS[i+1];const s=(t-a)/(b-a);
+  return [ca[0]+(cb[0]-ca[0])*s,ca[1]+(cb[1]-ca[1])*s,ca[2]+(cb[2]-ca[2])*s];}
+let SCALE=1;
+function draw(canvas,f,sc){sc=sc||SCALE;const ctx=canvas.getContext("2d");const img=ctx.createImageData(N,N);
+  for(let i=0;i<N*N;i++){const c=col(f[i]/sc);img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;}
+  ctx.putImageData(img,0,0);}
+function calibrate(){const f=field(PRESETS.real);let s=0;for(let i=0;i<f.length;i++)s+=f[i]*f[i];SCALE=2.6*Math.sqrt(s/f.length)||1;}
+
+// 상태
+let seed=20261027, mode="free", vals=PRESETS.real.slice(), target=null, showTargetCurve=false, answered=false;
+
+// 이퀄라이저
+const eq=document.getElementById("eq");
+const sliders=[],outs=[];
+BANDS.forEach((l,i)=>{
+  const d=document.createElement("div");d.className="band";
+  const deg=180/l;const degTxt=deg>=1?Math.round(deg*10)/10+"°":deg.toFixed(2).replace(/0$/,"")+"°";
+  d.innerHTML=`<output id="o${i}">0</output><input class="v" type="range" id="band${i}" min="0" max="100" step="1" aria-label="얼룩 크기 ${degTxt} 세기"><span class="deg">${degTxt}</span><span class="ell">ℓ ${l}</span>`;
+  eq.appendChild(d);sliders.push(d.querySelector("input"));outs.push(d.querySelector("output"));});
+sliders.forEach((s,i)=>s.addEventListener("input",()=>{vals[i]=s.value*MAXD/100;schedule();}));
+function syncSliders(){sliders.forEach((s,i)=>{s.value=Math.round(vals[i]/MAXD*100);});}
+
+// 스펙트럼 그래프
+const svg=document.getElementById("spec");
+const W=900,H=300,P={l:64,r:20,t:34,b:44};
+const xs=l=>P.l+(Math.log10(l)-Math.log10(8))/(Math.log10(1500)-Math.log10(8))*(W-P.l-P.r);
+const ys=d=>H-P.b-(d/MAXD)*(H-P.t-P.b);
+function curve(v){let p="";for(let j=0;j<=120;j++){const l=8*Math.pow(1500/8,j/120);p+=(j?"L":"M")+xs(l).toFixed(1)+","+ys(Math.min(Dof(v,l),MAXD)).toFixed(1);}return p;}
+function drawSpec(){
+  let g="";
+  for(const d of [0,2000,4000,6000]){g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${ys(d)}" y2="${ys(d)}" stroke="var(--line)"/><text x="${P.l-8}" y="${ys(d)+4}" text-anchor="end" font-size="13" fill="var(--muted)">${d}</text>`;}
+  g+=`<rect x="${xs(144)}" y="${P.t}" width="${xs(257)-xs(144)}" height="${H-P.b-P.t}" fill="var(--gold)" opacity=".14"/><text x="${xs(192)}" y="${H-P.b-8}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--gold)">약 1° 부근</text>`;
+  for(const d of [10,5,2,1,0.5,0.2]){const l=180/d,one=d===1;g+=`<line x1="${xs(l)}" x2="${xs(l)}" y1="${P.t}" y2="${H-P.b}" stroke="${one?"var(--gold)":"var(--line)"}" stroke-width="${one?2:1}" ${one?"":"stroke-dasharray=\"2 4\""}/><text x="${xs(l)}" y="${H-P.b+20}" text-anchor="middle" font-size="${one?17:14}" font-weight="700" fill="${one?"var(--gold)":"var(--navy)"}">${d}°</text>`;}
+  g+=`<text x="${W-P.r}" y="${H-6}" text-anchor="end" font-size="13" fill="var(--muted)">작은 얼룩 →</text><text x="${P.l}" y="${H-6}" font-size="13" fill="var(--muted)">← 큰 얼룩</text>`;
+  g+=`<text x="16" y="${(H)/2}" font-size="13" fill="var(--muted)" transform="rotate(-90 16 ${H/2})" text-anchor="middle">진하기 (μK²)</text>`;
+  const ref = mode==="free" ? (document.getElementById("overlay").checked?PRESETS.real:null) : (showTargetCurve||answered?target.vals:null);
+  if(ref)g+=`<path d="${curve(ref)}" fill="none" stroke="var(--target)" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+  g+=`<path d="${curve(vals)}" fill="none" stroke="var(--accent)" stroke-width="3"/>`;
+  {let bl=10,bd=-1;for(let j=0;j<=200;j++){const l=8*Math.pow(1500/8,j/200),d=Dof(vals,l);if(d>bd){bd=d;bl=l;}}
+   if(bl>=144&&bl<=257&&bd>500)g+=`<text x="${xs(bl)}" y="${ys(Math.min(bd,MAXD))-12}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--accent)">▼ 가장 큰 봉우리 ≈ 1°</text>`;}
+  BANDS.forEach((l,i)=>{g+=`<circle cx="${xs(l)}" cy="${ys(Math.min(vals[i],MAXD))}" r="5" fill="var(--accent)" stroke="var(--bg)" stroke-width="1.5"/>`;});
+  if(ref){g+=`<g font-size="13" font-weight="700"><line x1="${W-210}" x2="${W-180}" y1="${P.t+8}" y2="${P.t+8}" stroke="var(--accent)" stroke-width="3"/><text x="${W-174}" y="${P.t+12}" fill="var(--accent)">내 설정</text><line x1="${W-110}" x2="${W-80}" y1="${P.t+8}" y2="${P.t+8}" stroke="var(--target)" stroke-width="2.5" stroke-dasharray="7 5"/><text x="${W-74}" y="${P.t+12}" fill="var(--target)">${mode==="free"?"실제":"정답"}</text></g>`;}
+  svg.innerHTML=g;}
+
+// 점수
+function score(){const m=vals.reduce((s,v,i)=>s+Math.abs(v-target.vals[i]),0)/vals.length/MAXD*100;return Math.max(0,Math.round(100-m*2.5));}
+
+let pending=false;
+function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;render();});}
+function render(){
+  outs.forEach((o,i)=>o.textContent=Math.round(vals[i]/MAXD*100));
+  draw(document.getElementById("skyMine"),field(vals));
+  drawSpec();
+  if(mode==="quiz"){const s=score();const bar=document.getElementById("meterBar");bar.style.width=s+"%";bar.classList.toggle("ok",s>=90);
+    document.getElementById("scoreNum").textContent=s+"점"+(s>=90?" 성공!":"");}}
+
+function setVals(v){vals=v.slice();syncSliders();render();}
+document.querySelectorAll("[data-preset]").forEach(b=>b.addEventListener("click",()=>setVals(PRESETS[b.dataset.preset])));
+document.getElementById("overlay").addEventListener("change",drawSpec);
+document.getElementById("reseed1").addEventListener("click",()=>{seed=(seed*7919+13)%2147483647;makeNoise(seed);render();});
+
+// 퀴즈
+function newQuiz(){
+  let t;do{t=MYSTERY[Math.floor(Math.random()*MYSTERY.length)];}while(target&&t===target&&MYSTERY.length>1);
+  target=t;answered=false;showTargetCurve=false;
+  seed=(seed*7919+13)%2147483647;makeNoise(seed);
+  draw(document.getElementById("skyTarget"),field(target.vals));
+  document.getElementById("targetName").textContent="?";
+  document.getElementById("reveal").hidden=true;
+  setVals(PRESETS.flat);}
+function setMode(m){
+  mode=m;
+  document.getElementById("tabFree").setAttribute("aria-selected",m==="free");
+  document.getElementById("tabQuiz").setAttribute("aria-selected",m==="quiz");
+  document.getElementById("maps").classList.toggle("two",m==="quiz");
+  document.getElementById("figTarget").hidden=m!=="quiz";
+  document.getElementById("freeBtns").hidden=m!=="free";
+  document.getElementById("overlayWrap").hidden=m!=="free";
+  document.getElementById("quizBox").hidden=m!=="quiz";
+  document.getElementById("mapNote").textContent=m==="quiz"
+    ?"짝과 상의하며 슬라이더를 움직여, 내 하늘을 신비의 하늘과 똑같이 만들어 보세요. 90점이 넘으면 성공입니다. 두 하늘 모두 실제 위성 사진이 아니라, 정해 둔 파워 스펙트럼으로 컴퓨터가 그린 하늘입니다."
+    :"슬라이더를 움직이면 그 크기의 얼룩만 진해지거나 옅어집니다. 「새 하늘」을 누르면 같은 설정으로 다른 하늘을 만듭니다.";
+  if(m==="quiz")newQuiz();else{setVals(PRESETS.real);}}
+document.getElementById("tabFree").addEventListener("click",()=>setMode("free"));
+document.getElementById("tabQuiz").addEventListener("click",()=>setMode("quiz"));
+document.getElementById("newQuiz").addEventListener("click",newQuiz);
+document.getElementById("hint").addEventListener("click",()=>{showTargetCurve=!showTargetCurve;document.getElementById("hint").textContent=showTargetCurve?"힌트 숨기기":"힌트: 곡선 보기";drawSpec();});
+document.getElementById("showAns").addEventListener("click",()=>{answered=true;
+  document.getElementById("targetName").textContent=target.name;
+  const r=document.getElementById("reveal");r.hidden=false;r.innerHTML=`<b>정답: ${target.name}</b><br>${target.text}`;drawSpec();});
+
+document.getElementById("reTarget").addEventListener("click",()=>{seed=(seed*7919+13)%2147483647;makeNoise(seed);draw(document.getElementById("skyTarget"),field(target.vals));render();});
+
+// 파동 하나씩 보기
+const STRIP=[
+  {title:"① 긴 파동",sub:"큰 얼룩 한두 개 · 봉우리가 왼쪽",vals:[6000,700,0,0,0,0,0,0]},
+  {title:"② 중간 파동",sub:"약 2° 얼룩 · 봉우리가 가운데",vals:[0,300,6000,300,0,0,0,0]},
+  {title:"③ 짧은 파동",sub:"작은 얼룩 가득 · 봉우리가 오른쪽",vals:[0,0,0,0,0,300,6000,300]},
+  {title:"④ 우주배경복사",sub:"모든 파동의 합 · 봉우리 여럿",vals:PRESETS.real,sum:true}
+];
+function mini(v){const w=240,h=104,pl=8,pr=8,pt=8,pb=22;
+  const x=l=>pl+(Math.log10(l)-Math.log10(8))/(Math.log10(1500)-Math.log10(8))*(w-pl-pr);
+  const y=d=>h-pb-(d/MAXD)*(h-pt-pb);
+  let p="";for(let j=0;j<=100;j++){const l=8*Math.pow(1500/8,j/100);p+=(j?"L":"M")+x(l).toFixed(1)+","+y(Math.min(Dof(v,l),MAXD)).toFixed(1);}
+  let g=`<line x1="${pl}" x2="${w-pr}" y1="${h-pb}" y2="${h-pb}" stroke="var(--muted)"/>`;
+  g+=`<line x1="${x(180)}" x2="${x(180)}" y1="${pt}" y2="${h-pb}" stroke="var(--gold)" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  for(const d of [10,1,0.2])g+=`<text x="${x(180/d)}" y="${h-6}" text-anchor="middle" font-size="${d===1?14:12}" font-weight="${d===1?700:400}" fill="${d===1?"var(--gold)":"var(--muted)"}">${d}°</text>`;
+  g+=`<path d="${p}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>`;
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="파워 스펙트럼 미리보기">${g}</svg>`;}
+function renderStrip(){const box=document.getElementById("strip");box.innerHTML="";
+  STRIP.forEach((s,i)=>{const c=document.createElement("div");c.className="wcard"+(s.sum?" sum":"");
+    c.innerHTML=`<div><h3>${s.title}</h3><div class="sub">${s.sub}</div></div><canvas width="256" height="256" aria-label="${s.title} 하늘"></canvas>${mini(s.vals)}`;
+    box.appendChild(c);
+    const f=field(s.vals);let q=0;for(let k=0;k<f.length;k++)q+=f[k]*f[k];
+    draw(c.querySelector("canvas"),f,2.6*Math.sqrt(q/f.length)||1);
+});}
+
+// 먼저 들어 보기: 화음
+const TONES=[
+  {name:"저음",note:"낮은 도",f:131,c:"var(--navy)"},
+  {name:"중음",note:"높은 도",f:523,c:"var(--gold)"},
+  {name:"고음",note:"아주 높은 도",f:2093,c:"var(--accent)"}];
+const SND={chord:[80,50,30],low:[100,0,0],high:[0,0,100]};
+let amp=SND.chord.slice(),ph=[0,0,0],ac=null,gains=[];
+const WIN=0.02;
+function wave(fn,w,h,pad,scale){let p="";for(let i=0;i<=600;i++){const t=i/600*WIN;p+=(i?"L":"M")+(i/600*w).toFixed(1)+","+(h/2-fn(t)/scale*(h/2-pad)).toFixed(1);}return p;}
+const sinOf=i=>t=>amp[i]/100*Math.sin(2*Math.PI*TONES[i].f*t+ph[i]);
+const tonesBox=document.getElementById("tones");
+TONES.forEach((t,i)=>{const d=document.createElement("div");d.className="tone";
+  d.innerHTML=`<span class="dot" style="background:${t.c}"></span><span class="nm">${t.name}<small>${t.note} · ${t.f} Hz</small></span><output id="sndO${i}"></output><input type="range" id="snd${i}" min="0" max="100" aria-label="${t.name} 출렁임 폭(진폭)"><svg viewBox="0 0 240 46" role="img" aria-label="${t.name} 파형"></svg>`;
+  tonesBox.appendChild(d);
+  d.querySelector("input").addEventListener("input",e=>{amp[i]=+e.target.value;renderSound();});});
+function renderSound(){
+  TONES.forEach((t,i)=>{const d=tonesBox.children[i];d.querySelector("input").value=amp[i];d.querySelector("output").textContent=amp[i];
+    d.querySelector("svg").innerHTML=`<line x1="0" x2="240" y1="23" y2="23" stroke="var(--line)"/><path d="${wave(sinOf(i),240,46,3,1)}" fill="none" stroke="${t.c}" stroke-width="1.6"/>`;
+    if(gains[i]&&ac)gains[i].gain.setTargetAtTime(amp[i]/100*0.3,ac.currentTime,0.03);});
+  const sum=t=>TONES.reduce((s,_,i)=>s+sinOf(i)(t),0);
+  document.getElementById("sumWave").innerHTML=`<line x1="0" x2="600" y1="85" y2="85" stroke="var(--line)"/><path d="${wave(sum,600,170,10,1.8)}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+  const W=600,H=200,pl=40,pr=20,pt=16,pb=40;
+  const x=f=>pl+(Math.log10(f)-Math.log10(60))/(Math.log10(4000)-Math.log10(60))*(W-pl-pr);
+  const y=a=>H-pb-a/100*(H-pt-pb);
+  let g=`<line x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}" stroke="var(--muted)"/>`;
+  for(const f of [100,300,1000,3000])g+=`<text x="${x(f)}" y="${H-pb+18}" text-anchor="middle" font-size="13" fill="var(--muted)">${f>=1000?f/1000+"k":f} Hz</text>`;
+  g+=`<text x="${pl}" y="${H-6}" font-size="13" fill="var(--muted)">← 낮은음</text><text x="${W-pr}" y="${H-6}" text-anchor="end" font-size="13" fill="var(--muted)">높은음 →</text>`;
+  TONES.forEach((t,i)=>{const h=Math.max(1,H-pb-y(amp[i]*amp[i]/100));g+=`<rect x="${x(t.f)-22}" y="${H-pb-h}" width="44" height="${h}" rx="4" fill="${t.c}"/><text x="${x(t.f)}" y="${H-pb-h-6}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${t.name}</text>`;});
+  document.getElementById("sndEq").innerHTML=g;}
+function stopSound(){if(ac){try{ac.close();}catch(e){}}ac=null;gains=[];document.getElementById("sndPlay").textContent="소리 듣기";}
+document.getElementById("sndPlay").addEventListener("click",()=>{
+  if(ac){stopSound();return;}
+  if(typeof cStop==="function")cStop();
+  try{const A=window.AudioContext||window.webkitAudioContext;ac=new A();const m=ac.createGain();m.gain.value=0.6;m.connect(ac.destination);
+    gains=TONES.map((t,i)=>{const o=ac.createOscillator();o.frequency.value=t.f;const g=ac.createGain();g.gain.value=0;o.connect(g);g.connect(m);o.start();return g;});
+    document.getElementById("sndPlay").textContent="멈춤";renderSound();}
+  catch(e){ac=null;document.getElementById("sndNote").textContent="이 화면에서는 소리를 낼 수 없습니다. 파형과 막대만 보고 비교해 보세요.";}});
+document.querySelectorAll("[data-snd]").forEach(b=>b.addEventListener("click",()=>{amp=SND[b.dataset.snd].slice();renderSound();}));
+document.getElementById("sndPhase").addEventListener("click",()=>{ph=ph.map(()=>Math.random()*2*Math.PI);renderSound();
+  const n=document.getElementById("sndNote");n.innerHTML='<span class="flash">파형 모양이 바뀌었습니다.</span> 바뀐 것은 세 소리가 출발한 때(위상)뿐입니다. 음높이와 세기는 그대로라서, 이퀄라이저 막대도 들리는 화음도 같습니다. 이퀄라이저는 "어떤 음이 얼마나 센가"만 보여 주기 때문입니다. STEP 4의 「같은 우주, 다른 하늘」도 마찬가지입니다. 얼룩이 놓인 자리만 바뀌고 크기별 진하기는 그대로라서, 파워 스펙트럼이 같습니다.';});
+
+// 얼룩은 어떻게 생겼을까
+const $o=id=>document.getElementById(id);
+const OR=[
+  {l:30,c:"var(--muted)",st:"아직 덜 출렁임 → 큰 얼룩의 낮은 언덕"},
+  {l:220,c:"var(--accent)",st:"마침 가장 크게 출렁임 → 첫 번째 봉우리"},
+  {l:370,c:"var(--target)",st:"출렁임이 0 근처 → 골짜기"},
+  {l:540,c:"var(--gold)",st:"눌렸다가 활짝 펴짐 → 두 번째 봉우리"},
+  {l:810,c:"var(--good)",st:"두 번째로 꽉 눌림 → 세 번째 봉우리"},
+  {l:1500,c:"var(--navy)",st:"빛에 뭉개져 거의 사라짐"}];
+const phi=(l,t)=>Math.PI*(l+80)/300*t;
+let BAR=0.3;
+const dlt=(l,t)=>1.3*Math.cos(phi(l,t))-BAR;
+const dmp=(l,t)=>Math.exp(-2*Math.pow(l*t/1300,2));
+const Pw=(l,t)=>{const s=Math.sin(phi(l,t)),d=dlt(l,t);return (d*d+0.25*s*s)*dmp(l,t)+0.45*Math.exp(-l/150);};
+const NORM=5700/Pw(220,1);
+function bUpd(){const v=BAR;drawOSpec(1,"bSpec");$o("bOut").textContent=v<0.025?"없음":Math.abs(v-0.3)<0.026?"우리 우주 (약 5%)":v>=0.575?"우리 우주의 2배":"우리 우주의 "+(v/0.3).toFixed(1)+"배";
+  $o("bNote").innerHTML=v<0.025?"<b>보통 물질 없음:</b> 눌린 봉우리와 펴진 봉우리의 높이 차이가 크게 줄어듭니다. 남은 차이는 작은 우물이 빛에 뭉개진 효과입니다.":v<0.275?"<b>보통 물질이 적을 때:</b> 제1 봉우리는 낮아지고 제2 봉우리는 높아져, 두 봉우리의 차이가 줄어듭니다.":v<=0.325?"<b>우리 우주:</b> 이 높이 차이가 실제 관측과 맞는 보통 물질의 양은 우주의 약 5%입니다.":"<b>보통 물질이 많을 때:</b> 제1·제3 봉우리는 더 높아지고 제2 봉우리는 더 낮아져, 차이가 커집니다.";}
+let oT=0,oAnim=null,oFrame=0;
+function degTxt(l){const d=180/l;return d>=1?(Math.round(d*10)/10)+"°":d.toFixed(2)+"°";}
+function drawOsc(t){
+  let g=`<text x="8" y="20" font-size="13" font-weight="700" fill="var(--muted)">우물 크기</text><text x="150" y="20" font-size="13" font-weight="700" fill="var(--muted)">출렁이는 모습</text><text x="590" y="20" text-anchor="end" font-size="13" font-weight="700" fill="var(--muted)">세기</text>`;
+  OR.forEach((o,r)=>{const y0=62+r*64;
+    g+=`<text x="10" y="${y0+4}" font-size="20" font-weight="700" fill="${o.c}">${degTxt(o.l)}</text><text x="10" y="${y0+22}" font-size="12" fill="var(--muted)">ℓ ${o.l}${r===0?" · 큰 우물":r===5?" · 작은 우물":""}</text>`;
+    g+=`<line x1="150" x2="520" y1="${y0}" y2="${y0}" stroke="var(--line)"/>`;
+    const lam=26400/o.l,A=12*dlt(o.l,t)*Math.sqrt(dmp(o.l,t));let p="";
+    for(let x=150;x<=520;x+=1.5)p+=(x===150?"M":"L")+x.toFixed(1)+","+(y0-A*Math.sin(2*Math.PI*(x-150)/lam)).toFixed(1);
+    g+=`<path d="${p}" fill="none" stroke="${o.c}" stroke-width="2"/>`;
+    const bl=Math.min(55,Pw(o.l,t)*NORM/6000*55);
+    g+=`<rect x="535" y="${y0-7}" width="${Math.max(1,bl).toFixed(1)}" height="14" rx="3" fill="${o.c}"/>`;
+    if(t>=0.98)g+=`<text x="520" y="${y0+30}" text-anchor="end" font-size="12" font-weight="700" fill="${o.c}">${o.st}</text>`;});
+  $o("osc").innerHTML=g;}
+function drawOSpec(t,id){const MX=id?9000:MAXD;const W=900,H=260,P={l:64,r:20,t:30,b:40};
+  const X=l=>P.l+(Math.log10(l)-Math.log10(8))/(Math.log10(1500)-Math.log10(8))*(W-P.l-P.r);
+  const Y=d=>H-P.b-(Math.min(d,MX)/MX)*(H-P.t-P.b);
+  const path=tt=>{let p="";for(let j=0;j<=160;j++){const l=8*Math.pow(1500/8,j/160);p+=(j?"L":"M")+X(l).toFixed(1)+","+Y(Pw(l,tt)*NORM).toFixed(1);}return p;};
+  let g="";
+  for(const d of (id?[0,3000,6000,9000]:[0,2000,4000,6000]))g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(d)}" y2="${Y(d)}" stroke="var(--line)"/><text x="${P.l-8}" y="${Y(d)+4}" text-anchor="end" font-size="13" fill="var(--muted)">${d}</text>`;
+  g+=`<rect x="${X(144)}" y="${P.t}" width="${X(257)-X(144)}" height="${H-P.b-P.t}" fill="var(--gold)" opacity=".14"/>`;
+  for(const d of [10,5,2,1,0.5,0.2]){const l=180/d,one=d===1;g+=`<line x1="${X(l)}" x2="${X(l)}" y1="${P.t}" y2="${H-P.b}" stroke="${one?"var(--gold)":"var(--line)"}" stroke-width="${one?2:1}" ${one?"":"stroke-dasharray=\"2 4\""}/><text x="${X(l)}" y="${H-P.b+20}" text-anchor="middle" font-size="${one?17:14}" font-weight="700" fill="${one?"var(--gold)":"var(--navy)"}">${d}°</text>`;}
+  if(t>=0.98)g+=`<text x="${X(220)}" y="${Y(Pw(220,1)*NORM)-14}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--accent)">▼ 가장 큰 봉우리 ≈ 1°</text>`;
+  g+=`<text x="${P.l}" y="${H-4}" font-size="13" fill="var(--muted)">← 큰 얼룩</text><text x="${W-P.r}" y="${H-4}" text-anchor="end" font-size="13" fill="var(--muted)">작은 얼룩 →</text>`;
+  if(t<0.98)g+=`<path d="${path(1)}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="6 5"/><text x="${X(220)}" y="${Y(5700)-8}" text-anchor="middle" font-size="13" fill="var(--muted)">38만 년에 찍힐 모습</text>`;
+  g+=`<path d="${path(t)}" fill="none" stroke="var(--accent)" stroke-width="3"/>`;
+  OR.forEach(o=>{g+=`<circle cx="${X(o.l)}" cy="${Y(Pw(o.l,t)*NORM)}" r="6" fill="${o.c}" stroke="var(--bg)" stroke-width="1.5"/>`;});
+  $o(id||"oSpec").innerHTML=g;}
+const SPR=[
+  {l:30,w:84,c:"var(--muted)",name:"큰 우물",st:"아직 덜 모임"},
+  {l:220,w:66,c:"var(--accent)",name:"1° 우물",st:"가장 가깝게 눌림(압축) → 첫 봉우리"},
+  {l:540,w:50,c:"var(--gold)",name:"작은 우물",st:"튕겨 퍼짐(팽창) → 두 번째 봉우리"}];
+function zig(x1,y1,x2,y2,n,amp){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux,b=amp*0.8;let p="";
+  const N=n*24;for(let k=0;k<=N;k++){const sF=k/N,th=2*Math.PI*n*sF,al=sF*L+b*(1-Math.cos(th))*(sF>0&&sF<1?1:0),pe=amp*Math.sin(th);
+    p+=(k?" L":"M")+(x1+ux*al+nx*pe).toFixed(1)+","+(y1+uy*al+ny*pe).toFixed(1);}return p;}
+function drawSpring(t){const rim=110,bot=262,snap=t>=0.98;let g="";
+  SPR.forEach((o,i)=>{const cx=100+i*200,W=o.w+14,r=Math.min(14,o.w*0.24);
+    const by=x=>bot-(bot-rim)*Math.pow(x/W,2);
+    g+=`<path d="M${cx-W},${rim} Q${cx},${2*bot-rim} ${cx+W},${rim}" fill="none" stroke="var(--target)" stroke-width="3"/>`;
+    const d=dlt(o.l,t)*Math.sqrt(dmp(o.l,t));
+    const xo=Math.max(r+2,o.w*(0.58+0.27*d));
+    const ys=by(xo)-r;
+    if(!snap){
+      g+=`<path d="${zig(cx-xo+r,ys,cx+xo-r,ys,Math.max(4,Math.round(xo/6)),6)}" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linejoin="round"/>`;
+}
+    for(const sg of [-1,1]){const bx=cx+sg*xo;
+      g+=`<circle cx="${bx.toFixed(1)}" cy="${ys.toFixed(1)}" r="${r.toFixed(1)}" fill="${o.c}" stroke="var(--bg)" stroke-width="2"/>`;
+      if(!snap){const ax=bx+sg*(-r-2),ay=ys-r-6;g+=`<path d="M${(bx+sg*r*0.2).toFixed(1)},${(ys-r-16).toFixed(1)} L${ax.toFixed(1)},${ay.toFixed(1)}" stroke="var(--navy)" stroke-width="2" marker-end="url(#arr)"/>`;}}
+    g+=`<text x="${cx}" y="${rim-16}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--muted)">${snap&&i===1?"빛이 떠남 (찰칵!) · 용수철 사라짐":""}</text>`;
+    g+=`<text x="${cx}" y="${bot+28}" text-anchor="middle" font-size="15" font-weight="700" fill="${o.c}">${o.name}${o.l===220?"":" ("+degTxt(o.l)+")"}</text>`;
+    g+=`<text x="${cx}" y="${bot+48}" text-anchor="middle" font-size="12" font-weight="700" fill="${snap?o.c:"var(--muted)"}">${snap?o.st:(i===0?"넓은 그릇 · 천천히":i===1?"중간 그릇":"좁은 그릇 · 빨리")}</text>`;});
+  g=`<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--navy)"/></marker></defs>`+g;
+  g+=`<text x="300" y="344" text-anchor="middle" font-size="14" font-weight="700" fill="var(--gold)">공 = 보통 물질 · 용수철 = 빛의 압력 · 그릇 = 암흑물질의 중력</text>`;
+  $o("spring").innerHTML=g;}
+function renderOrigin(full){const t=oT;
+  drawSpring(t);drawOsc(t);drawOSpec(t);
+  if(full||(oFrame++%3===0))draw($o("skyO"),field(BANDS.map(l=>Pw(l,t)*NORM)));
+  $o("oSlider").value=Math.round(t*100);
+  $o("oTime").textContent=t<=0.001?"급팽창 직후":t>=0.995?"38만 년 — 찰칵!":"약 "+Math.max(1,Math.round(38*t))+"만 년";
+  $o("oNote").innerHTML=t<0.05
+    ?"<b>씨앗:</b> 급팽창이 남긴 밀도 차이가 만든 우물입니다. 큰 우물부터 작은 우물까지 거의 같은 세기로 시작하므로, 파워 스펙트럼이 거의 평평합니다. 하늘에도 모든 크기의 얼룩이 고루 섞여 있습니다."
+    :t<0.98
+    ?"<b>출렁임:</b> 중력이 끌어당기고 빛의 압력이 밀어내며 우물마다 출렁입니다. 아래쪽의 작은 우물일수록 더 빨리 출렁이는 것을 보세요. 가장 작은 우물은 빛이 이리저리 부딪히며 점점 뭉개집니다."
+    :"<b>찰칵!</b> 38만 년, 빛이 풀려나며 이 순간이 사진처럼 남았습니다. 마침 가장 크게 출렁이던 약 1° 크기가 첫 번째 봉우리, 한 번 더 출렁여 다시 크게 출렁이던 크기들이 다음 봉우리가 됩니다. 세기는 출렁임의 폭을 제곱한 값이라, 위로 출렁이든 아래로 출렁이든 모두 봉우리가 됩니다.";}
+function oStop(){if(oAnim){cancelAnimationFrame(oAnim);oAnim=null;}$o("oPlay").textContent="재생";}
+$o("oPlay").addEventListener("click",()=>{if(oAnim){oStop();renderOrigin(true);return;}
+  if(oT>=0.995)oT=0;$o("oPlay").textContent="멈춤";let last=performance.now();
+  const step=now=>{oT=Math.min(1,oT+(now-last)/1000/9);last=now;renderOrigin(false);if(oT<1)oAnim=requestAnimationFrame(step);else{oStop();renderOrigin(true);}};
+  oAnim=requestAnimationFrame(step);});
+$o("oSnap").addEventListener("click",()=>{oStop();oT=1;renderOrigin(true);});
+$o("oReset").addEventListener("click",()=>{oStop();oT=0;renderOrigin(true);});
+$o("oSlider").addEventListener("input",e=>{oStop();oT=e.target.value/100;renderOrigin(false);});
+$o("oSlider").addEventListener("change",()=>renderOrigin(true));
+$o("bS").addEventListener("input",e=>{BAR=+e.target.value;if(oT<0.98){oStop();oT=1;}bUpd();renderOrigin(false);});
+$o("bS").addEventListener("change",()=>renderOrigin(true));
+
+// STEP 6: 우주의 모양
+const sOf=k=>Math.pow(1.6,k);
+const kVals=k=>{const s=sOf(k);return BANDS.map(l=>Dof(PRESETS.real,l*s));};
+const kPeakDeg=k=>180/(220/sOf(k));
+const kName=k=>k>0.15?"닫힌 우주 (공처럼 휘어짐)":k<-0.15?"열린 우주 (말안장처럼 휘어짐)":"평탄한 우주";
+let K=0,kTimer=null;
+function drawLens(k){const ex=300,ey=34,yb=240,half=60;
+  const off=30+(k>0?55:24)*k,app=2*off;
+  let g=`<circle cx="${ex}" cy="${ey}" r="9" fill="var(--navy)"/><text x="${ex+16}" y="${ey+5}" font-size="14" font-weight="700" fill="var(--navy)">우리 (지구)</text>`;
+  for(const sg of [-1,1]){
+    g+=`<line x1="${ex}" y1="${ey}" x2="${ex+sg*app}" y2="${yb}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 5"/>`;
+    g+=`<path d="M${ex},${ey} Q${(ex+sg*off).toFixed(1)},${(ey+yb)/2} ${ex+sg*half},${yb}" fill="none" stroke="var(--accent)" stroke-width="3"/>`;}
+  g+=`<line x1="${ex-half}" x2="${ex+half}" y1="${yb}" y2="${yb}" stroke="var(--accent)" stroke-width="7" stroke-linecap="round"/>`;
+  g+=`<line x1="${ex-app}" x2="${ex+app}" y1="${yb+14}" y2="${yb+14}" stroke="var(--muted)" stroke-width="3" stroke-dasharray="6 4"/>`;
+  g+=`<text x="${ex}" y="${yb+38}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--accent)">굵은 선 = 38만 년의 얼룩 (실제 크기는 언제나 같음)</text>`;
+  g+=`<text x="${ex}" y="${yb+58}" text-anchor="middle" font-size="13" fill="var(--muted)">점선 = 우리 눈에 보이는 크기</text>`;
+  const msg=k>0.15?"돋보기(볼록 렌즈)처럼 크게 보임":k<-0.15?"오목 렌즈처럼 작게 보임":"빛이 곧게 와서 제 크기로 보임";
+  g+=`<text x="16" y="24" font-size="15" font-weight="700" fill="var(--ink)">${msg}</text>`;
+  $o("lens").innerHTML=g;}
+function drawKSpec(k){const W=900,H=250,P={l:64,r:20,t:26,b:40};
+  const X=l=>P.l+(Math.log10(l)-Math.log10(8))/(Math.log10(1500)-Math.log10(8))*(W-P.l-P.r);
+  const Y=d=>H-P.b-(Math.min(d,MAXD)/MAXD)*(H-P.t-P.b);
+  const s=sOf(k);const path=ss=>{let p="";for(let j=0;j<=160;j++){const l=8*Math.pow(1500/8,j/160);p+=(j?"L":"M")+X(l).toFixed(1)+","+Y(Dof(PRESETS.real,l*ss)).toFixed(1);}return p;};
+  let g=`<rect x="${X(144)}" y="${P.t}" width="${X(257)-X(144)}" height="${H-P.b-P.t}" fill="var(--gold)" opacity=".14"/>`;
+  for(const d of [10,5,2,1,0.5,0.2]){const l=180/d,one=d===1;g+=`<line x1="${X(l)}" x2="${X(l)}" y1="${P.t}" y2="${H-P.b}" stroke="${one?"var(--gold)":"var(--line)"}" stroke-width="${one?2:1}" ${one?"":"stroke-dasharray=\"2 4\""}/><text x="${X(l)}" y="${H-P.b+20}" text-anchor="middle" font-size="${one?17:14}" font-weight="700" fill="${one?"var(--gold)":"var(--navy)"}">${d}°</text>`;}
+  g+=`<text x="${P.l}" y="${H-4}" font-size="13" fill="var(--muted)">← 큰 얼룩</text><text x="${W-P.r}" y="${H-4}" text-anchor="end" font-size="13" fill="var(--muted)">작은 얼룩 →</text>`;
+  if(Math.abs(k)>0.05)g+=`<path d="${path(1)}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="6 5"/>`;
+  g+=`<path d="${path(s)}" fill="none" stroke="var(--accent)" stroke-width="3"/>`;
+  const pl=220/s;g+=`<text x="${X(pl)}" y="${Y(5700)-12}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--accent)">▼ 가장 큰 봉우리 ≈ ${kPeakDeg(k).toFixed(1)}°</text>`;
+  if(Math.abs(k)>0.05)g+=`<g font-size="13" font-weight="700"><line x1="${W-230}" x2="${W-200}" y1="${P.t+6}" y2="${P.t+6}" stroke="var(--muted)" stroke-dasharray="6 5" stroke-width="1.5"/><text x="${W-194}" y="${P.t+10}" fill="var(--muted)">평탄한 우주 (실제 관측)</text></g>`;
+  $o("kSpec").innerHTML=g;}
+function renderK(full){drawLens(K);drawKSpec(K);$o("kOut").textContent=kName(K);$o("kPeak").textContent="가장 진한 얼룩 ≈ "+kPeakDeg(K).toFixed(1)+"°";
+  if(full)draw($o("skyK"),field(kVals(K)));else{clearTimeout(kTimer);kTimer=setTimeout(()=>draw($o("skyK"),field(kVals(K))),40);}}
+$o("kS").addEventListener("input",e=>{K=e.target.value/100;renderK(false);});
+let qK=0,kTried=0,kRight=0,kDone=false;
+function newK(){qK=[-1,0,1][Math.floor(Math.random()*3)];kDone=false;
+  seed=(seed*7919+13)%2147483647;makeNoise(seed);
+  draw($o("skyRef"),field(kVals(0)));draw($o("skyQ"),field(kVals(qK)));draw($o("skyK"),field(kVals(K)));
+  $o("kQn").textContent=`맞힌 문제 ${kRight} / ${kTried}`;
+  $o("kFb").textContent="얼룩이 기준보다 크면, 작으면, 비슷하면 각각 어떤 우주일까요?";}
+document.querySelectorAll("[data-guess]").forEach(b=>b.addEventListener("click",()=>{if(kDone)return;
+  const gss=+b.dataset.guess,fb=$o("kFb");
+  const why=qK>0?"얼룩이 기준보다 크게 보입니다. 공처럼 휘어 있으면 돋보기처럼 크게 보여, 가장 진한 얼룩이 약 "+kPeakDeg(1).toFixed(1)+"°가 됩니다.":qK<0?"얼룩이 기준보다 작게 보입니다. 말안장처럼 휘어 있으면 오목 렌즈처럼 작게 보여, 가장 진한 얼룩이 약 "+kPeakDeg(-1).toFixed(1)+"°가 됩니다.":"얼룩 크기가 기준과 같습니다. 가장 진한 얼룩이 약 1°인 평탄한 우주, 바로 우리 우주의 모습입니다.";
+  if(gss===qK){kDone=true;kTried++;kRight++;fb.innerHTML="<b>정답입니다!</b> "+why+" 「다음 하늘」을 눌러 보세요.";}
+  else{kTried++;fb.innerHTML="<b>다시 보세요.</b> 문제 하늘의 얼룩이 기준보다 큰지, 작은지, 비슷한지 먼저 짝과 이야기해 보세요. 위의 슬라이더로 세 가지 우주를 다시 보는 것도 좋습니다.";}
+  $o("kQn").textContent=`맞힌 문제 ${kRight} / ${kTried}`;}));
+$o("kNext").addEventListener("click",newK);
+
+// 단계별 이해 확인
+const CHECKS=[
+  {title:"이해 확인 1 · 화음과 이퀄라이저",qs:[
+    {q:"저음 슬라이더만 올리면 이퀄라이저 막대는 어떻게 될까요?",o:["왼쪽 막대만 높아진다","오른쪽 막대만 높아진다","세 막대가 함께 높아진다"],a:0,
+     ok:"맞습니다. 이퀄라이저는 왼쪽이 낮은음, 오른쪽이 높은음입니다. 저음을 키우면 저음 자리의 막대만 높아집니다.",no:"위의 「저음만」 버튼을 눌러 막대가 어디에 서는지 확인해 보세요."},
+    {q:"슬라이더(출렁이는 폭)를 100에서 50으로 줄이면, 막대(세기)는?",o:["절반이 된다","4분의 1이 된다","그대로다"],a:1,
+     ok:"정답입니다. 세기는 폭의 제곱이라, 폭이 절반이 되면 세기는 절반의 절반, 즉 4분의 1이 됩니다.",no:"막대 아래 설명을 다시 읽고, 슬라이더를 직접 100 → 50으로 움직여 보세요."},
+    {q:"「출발점(위상) 섞기」를 누르면 바뀌는 것은?",o:["파형 모양","막대 높이","들리는 음높이"],a:0,
+     ok:"맞습니다. 파형 모양만 바뀌고, 음높이와 세기는 그대로라 막대와 소리는 같습니다.",no:"버튼을 눌러 보고, 어느 그림이 바뀌고 어느 그림이 그대로인지 비교해 보세요."}]},
+  {title:"이해 확인 2 · 소리와 우주배경복사",qs:[
+    {q:"소리의 ‘음높이’에 해당하는 우주배경복사의 기준은?",o:["얼룩의 색깔","얼룩의 크기","얼룩의 위치"],a:1,
+     ok:"맞습니다. 이퀄라이저가 소리를 음높이별로 나누듯, 파워 스펙트럼은 얼룩을 크기별로 나눕니다.",no:"비교 표의 ‘나누는 기준’ 줄을 다시 살펴보세요."},
+    {q:"38만 년 전 우주에서 퍼진 파동은 무엇이었을까요?",o:["빛과 보통 물질이 함께 출렁인 소리 파동","별이 폭발하며 낸 충격파","지구의 공기가 만든 바람"],a:0,
+     ok:"정답입니다. 그래서 이퀄라이저 비유는 단순한 비유가 아니라, 실제로 ‘우주의 소리’를 음높이별로 나눠 보는 것입니다.",no:"아직 별은 없던 때입니다. 비교 표 첫 줄을 다시 읽어 보세요."}]},
+  {title:"이해 확인 3 · 파동 하나씩, 그리고 합치기",qs:[
+    {q:"하늘에 작은 얼룩만 가득하다면, 파워 스펙트럼의 봉우리는 어디에 서요?",o:["왼쪽","가운데","오른쪽"],a:2,
+     ok:"맞습니다. 파워 스펙트럼은 오른쪽으로 갈수록 작은 얼룩입니다. 고음이 이퀄라이저 오른쪽에 서는 것과 같습니다.",no:"③ 짧은 파동 카드를 다시 보세요. 작은 얼룩 = 고음입니다."},
+    {q:"실제 우주배경복사의 파워 스펙트럼에 봉우리가 여러 개인 까닭은?",o:["망원경에 오차가 있어서","여러 크기의 파동이 한꺼번에 겹쳐 있어서","하늘에 별이 많아서"],a:1,
+     ok:"정답입니다. 화음에 막대가 여러 개 서듯, 여러 크기의 파동이 겹친 하늘에는 봉우리가 여러 개 섭니다.",no:"①②③ 카드는 봉우리가 하나씩이었습니다. ④은 그것들을 어떻게 한 것일까요?"}]},
+  {title:"이해 확인 5 · 이퀄라이저로 우주 읽기",qs:[
+    {q:"「새 하늘」을 눌러도 바뀌지 않는 것은?",o:["얼룩의 위치","얼룩 무늬의 모양","파워 스펙트럼"],a:2,
+     ok:"맞습니다. 출발점을 섞어도 이퀄라이저 막대가 그대로인 것처럼, 얼룩 자리가 바뀌어도 크기별 진하기는 같습니다.",no:"「새 하늘」을 몇 번 눌러 보고, 하늘 지도와 아래 그래프 중 어느 쪽이 그대로인지 살펴보세요."},
+    {q:"실제 우주에서 가장 진한 얼룩(첫 번째 봉우리)의 크기는?",o:["약 10°","약 1° (보름달 두 개 정도)","약 0.1°"],a:1,
+     ok:"정답입니다. 이 1°라는 크기가 우주가 평탄하다는 증거가 됩니다.",no:"「실제 우주」 버튼을 누르고, 가장 높은 봉우리 위의 각도 눈금을 읽어 보세요."},
+    {q:"첫 번째 봉우리가 왼쪽(큰 얼룩 쪽)으로 옮겨 간 우주는?",o:["공간이 공처럼 휘어 있는 닫힌 우주","공간이 말안장처럼 휘어 있는 열린 우주","지금 우리 우주"],a:0,
+     ok:"맞습니다. 공처럼 휘어 있으면 돋보기처럼 얼룩이 크게 보여, 봉우리가 왼쪽으로 갑니다.",no:"「신비의 하늘 맞히기」에서 닫힌 우주와 열린 우주의 곡선을 비교해 보세요."}]},
+  {title:"이해 확인 4 · 얼룩이 생긴 과정",qs:[
+    {q:"얼룩의 ‘씨앗’은 무엇일까요?",o:["별이 내뿜은 빛","급팽창 때 생긴 아주 작은 밀도 차이","은하가 만든 그림자"],a:1,
+     ok:"맞습니다. 38만 년 무렵에는 아직 별도 은하도 없었습니다. 급팽창이 남긴 아주 작은 밀도 차이가 씨앗입니다.",no:"시간을 맨 처음(급팽창 직후)으로 돌리고 설명을 읽어 보세요."},
+    {q:"작은 우물은 큰 우물보다 어떻게 출렁일까요?",o:["더 빨리 출렁인다","더 천천히 출렁인다","똑같은 빠르기로 출렁인다"],a:0,
+     ok:"정답입니다. 실로폰의 짧은 건반이 높은 소리를 내며 빨리 떨리듯, 작은 우물은 빨리 출렁입니다.",no:"「재생」을 누르고 위쪽(큰 우물)과 아래쪽(작은 우물) 파동을 비교해 보세요."},
+    {q:"약 1° 크기의 얼룩이 가장 진한(첫 번째 봉우리) 까닭은?",o:["그 크기의 우물이 처음부터 가장 깊어서","망원경이 그 크기를 가장 잘 보여서","38만 년 순간, 그 크기의 우물이 마침 가장 크게 출렁이고 있어서"],a:2,
+     ok:"맞습니다. 처음에는 모든 크기가 비슷했지만, ‘찰칵’ 하는 순간 그 크기가 마침 최대로 출렁이고 있었습니다.",no:"시간을 0으로 돌려 보세요. 처음에는 막대 높이가 거의 같습니다. 무엇이 차이를 만들었을까요?"},
+    {q:"0.1°보다 작은 얼룩이 거의 안 보이는 까닭은?",o:["빛이 이리저리 부딪히며 작은 출렁임을 뭉개 버려서","작은 우물은 처음부터 없어서","너무 빨리 출렁여 사진에 찍히지 않아서"],a:0,
+     ok:"정답입니다. 빛은 재결합 전까지 조금씩 이리저리 퍼져 다녔고, 그 거리보다 작은 우물은 흐려지듯 뭉개졌습니다.",no:"맨 아래 줄(가장 작은 우물)을 보며 시간을 늘려 보세요. 출렁임이 어떻게 되나요?"}]}
+];
+const solved=new Set();let totalQ=0;
+function updateTotal(){document.getElementById("totalTxt").textContent=`${solved.size} / ${totalQ} 문제 해결`+(solved.size===totalQ?" · 모두 해결했습니다!":"");
+  document.querySelectorAll(".check").forEach(box=>{const s=+box.dataset.stage;const n=CHECKS[s].qs.filter((_,j)=>solved.has(s+"-"+j)).length;box.querySelector(".ck span").textContent=`${n} / ${CHECKS[s].qs.length}`;});}
+function renderChecks(){totalQ=0;
+  document.querySelectorAll(".check").forEach(box=>{const s=+box.dataset.stage,C=CHECKS[s];
+    box.innerHTML=`<div class="ck"><b>${C.title}</b><span></span></div>`;
+    C.qs.forEach((Q,j)=>{totalQ++;const d=document.createElement("div");d.className="q";
+      d.innerHTML=`<p>Q${j+1}. ${Q.q}</p><div class="opts">${Q.o.map((t,k)=>`<button class="opt" id="ck${s}-${j}-${k}">${t}</button>`).join("")}</div><p class="fb" hidden></p>`;
+      box.appendChild(d);const fb=d.querySelector(".fb");
+      d.querySelectorAll(".opt").forEach((b,k)=>b.addEventListener("click",()=>{
+        if(k===Q.a){b.classList.add("right");d.querySelectorAll(".opt").forEach(x=>x.disabled=true);fb.className="fb ok";fb.textContent=Q.ok;solved.add(s+"-"+j);}
+        else{b.classList.add("wrong");b.disabled=true;fb.className="fb no";fb.textContent="다시 생각해 볼까요? "+Q.no;}
+        fb.hidden=false;updateTotal();}));});});
+  updateTotal();}
+
+
+
+// STEP 7: 우주배경복사를 화음으로
+const CL=[];for(let l=20;l<=1500;l+=20)CL.push(l);
+function PwB(l,b){const keep=BAR;BAR=b;const v=Pw(l,1)*NORM;BAR=keep;return v;}
+const CMB={
+  real:{t:"실제 우주",D:l=>PwB(l,0.3),n:"제1 봉우리(약 220 Hz)가 가장 크게 울리고, 540 Hz와 810 Hz 부근의 봉우리가 배음처럼 겹칩니다. 높은 음으로 갈수록 소리가 약해지는 것은 작은 얼룩이 빛에 뭉개진 효과입니다."},
+  closed:{t:"닫힌 우주",D:l=>PwB(l*sOf(1),0.3),n:"공처럼 휜 우주에서는 얼룩이 크게 보여 봉우리가 왼쪽으로 옮겨 갑니다. 그래서 화음 전체가 낮아집니다. STEP 6의 돋보기 효과를 귀로 듣는 셈입니다."},
+  open:{t:"열린 우주",D:l=>PwB(l*sOf(-1),0.3),n:"말안장처럼 휜 우주에서는 얼룩이 작게 보여 봉우리가 오른쪽으로 옮겨 갑니다. 그래서 화음 전체가 높아집니다."},
+  baryon:{t:"보통 물질이 많은 우주",D:l=>PwB(l,0.55),n:"보통 물질이 많으면 눌린 봉우리(1·3번)는 커지고 펴진 봉우리(2번)는 작아집니다. 음의 높이는 거의 같지만 음색이 달라집니다."},
+  flat:{t:"봉우리 없는 하늘",D:l=>3000*Math.exp(-Math.pow(l/1400,2)),n:"모든 크기의 얼룩이 같은 세기라면 두드러지는 음이 없습니다. 실제 우주의 소리에 뚜렷한 음높이가 있는 것은 38만 년의 '찰칵'이 특정 크기의 출렁임을 골라 남겼기 때문입니다."},
+  mine:{t:"STEP 4의 내 이퀄라이저",D:l=>Dof(vals,l),n:"STEP 4에서 슬라이더로 맞춘 설정을 소리로 바꿨습니다. 신비의 하늘을 맞혔다면 그 우주의 소리입니다."}};
+let cKey="real",cAc=null,cG=[];
+const NOTE0=0;const NOTE=["라","라#","시","도","도#","레","레#","미","파","파#","솔","솔#"];
+function noteOf(f){const n=Math.round(12*Math.log2(f/220));return NOTE[((n%12)+12)%12];}
+function cAmps(){const D=CMB[cKey].D;const a=CL.map(l=>Math.sqrt(Math.max(D(l),0)/6000));const s=a.reduce((p,q)=>p+q,0)||1;return {a,g:a.map(v=>0.5*v/s),P:CL.map(l=>Math.max(D(l),0))};}
+function drawCmbEq(){const W=900,H=250,P={l:56,r:20,t:30,b:48};const {P:pw}=cAmps();
+  const X=f=>P.l+f/1520*(W-P.l-P.r),Y=d=>H-P.b-Math.min(d,8000)/8000*(H-P.t-P.b);
+  let g="";for(const d of [0,2000,4000,6000])g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(d)}" y2="${Y(d)}" stroke="var(--line)"/><text x="${P.l-8}" y="${Y(d)+4}" text-anchor="end" font-size="13" fill="var(--muted)">${d}</text>`;
+  let bi=0;pw.forEach((d,i)=>{if(d>pw[bi])bi=i;});
+  CL.forEach((f,i)=>{const h=Math.max(1,H-P.b-Y(pw[i]));g+=`<rect x="${(X(f)-4).toFixed(1)}" y="${(H-P.b-h).toFixed(1)}" width="8" height="${h.toFixed(1)}" rx="2" fill="${i===bi?"var(--accent)":"var(--target)"}" opacity="${i===bi?1:.75}"/>`;});
+  g+=`<line x1="${X(220)}" x2="${X(220)}" y1="${P.t}" y2="${H-P.b}" stroke="var(--gold)" stroke-width="2" stroke-dasharray="5 4"/><text x="${W-P.r}" y="16" text-anchor="end" font-size="13" font-weight="700" fill="var(--gold)">금색 점선 = 220 Hz (라), 실제 우주의 제1 봉우리</text>`;
+  for(const f of [0,500,1000,1500])g+=`<text x="${X(f)}" y="${H-P.b+20}" text-anchor="middle" font-size="13" fill="var(--muted)">${f} Hz</text>`;
+  const bf=CL[bi];g+=`<text x="${X(bf)}" y="${Y(pw[bi])-8}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent)">▼ ${bf} Hz (${noteOf(bf)})</text>`;
+  g+=`<text x="${P.l}" y="${H-6}" font-size="13" fill="var(--muted)">← 낮은음 = 큰 얼룩</text><text x="${W-P.r}" y="${H-6}" text-anchor="end" font-size="13" fill="var(--muted)">높은음 = 작은 얼룩 →</text>`;
+  $o("cmbEq").innerHTML=g;$o("cmbEqTitle").textContent="우주배경복사 이퀄라이저 ("+CMB[cKey].t+")";
+  $o("cmbNote").innerHTML=`<b>${CMB[cKey].t}:</b> ${CMB[cKey].n} 가장 센 음은 약 <b>${bf} Hz</b>입니다.`;
+  document.querySelectorAll("[data-cmb]").forEach(b=>b.classList.toggle("primary",b.dataset.cmb===cKey));}
+function cStop(){if(cAc){try{cAc.close();}catch(e){}}cAc=null;cG=[];$o("cPlay").textContent="소리 듣기";}
+function cApply(){if(!cAc)return;const {g}=cAmps();cG.forEach((n,i)=>n.gain.setTargetAtTime(g[i],cAc.currentTime,0.08));}
+$o("cPlay").addEventListener("click",()=>{
+  if(cAc){cStop();return;}
+  if(typeof stopSound==="function")stopSound();
+  try{const A=window.AudioContext||window.webkitAudioContext;cAc=new A();const m=cAc.createGain();m.gain.value=0.8;m.connect(cAc.destination);
+    const t0=cAc.currentTime;const {g}=cAmps();
+    cG=CL.map((f,i)=>{const o=cAc.createOscillator();o.frequency.value=f;const n=cAc.createGain();n.gain.value=0;o.connect(n);n.connect(m);o.start(t0+Math.random()*0.05);n.gain.setTargetAtTime(g[i],t0+0.05,0.15);return n;});
+    $o("cPlay").textContent="멈춤";}
+  catch(e){cAc=null;$o("cmbNote").textContent="이 화면에서는 소리를 낼 수 없습니다. 막대 모양만 비교해 보세요.";}});
+document.querySelectorAll("[data-cmb]").forEach(b=>b.addEventListener("click",()=>{cKey=b.dataset.cmb;drawCmbEq();cApply();}));
+makeNoise(seed);calibrate();renderSound();renderStrip();renderOrigin(true);bUpd();syncSliders();setMode("quiz");renderK(true);newK();drawCmbEq();
+})();
+</script>
+
+</body></html>

@@ -1,0 +1,408 @@
+<title>바리온 음향진동 자</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* Layout: 강의 슬라이드 양식(흰 바탕·금색 라벨·명조 제목·회청색 카드·남색 번호 원).
+   네 단계 탭(소리의 발생 → 동결 → 은하 지도 → 표준 자), 각 단계는 우주 화면 + 설명 + 조작. */
+:root{
+  --bg:#ffffff;--card:#eef1f7;--ink:#1c2340;--muted:#5d6580;--line:#d5dae7;
+  --gold:#b8862b;--navy:#1e2a55;--accent:#c0392b;--good:#2e8b57;
+  --space:#0d1226;--dm:#9b7bff;--bar:#ffc54d;--ph:#6fd3ff;
+  --cDm:#6f4fd8;--cBa:#c77a00;--cPh:#1b86b8;
+  --display:"Nanum Myeongjo","AppleMyungjo","Batang",serif;
+  --body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12162a;--card:#1c2240;--ink:#e8ebf5;--muted:#a3abc6;--line:#323a5e;
+  --gold:#d9a94a;--navy:#8fa6e8;--accent:#ff7a66;--good:#5fd08f;--space:#070a17;--cDm:#b39cff;--cBa:#ffc54d;--cPh:#6fd3ff;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12162a;--card:#1c2240;--ink:#e8ebf5;--muted:#a3abc6;--line:#323a5e;
+  --gold:#d9a94a;--navy:#8fa6e8;--accent:#ff7a66;--good:#5fd08f;--space:#070a17;--cDm:#b39cff;--cBa:#ffc54d;--cPh:#6fd3ff;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.eyebrow{font-family:Calibri,Carlito,var(--body);font-size:14px;font-weight:700;color:var(--gold);letter-spacing:.04em}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(28px,4vw,40px);line-height:1.25;margin:4px 0 0;text-wrap:balance}
+h2{font-family:var(--display);font-weight:800;font-size:22px;margin:0;text-wrap:balance}
+.lead{max-width:68ch;margin:6px 0 0;color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:700px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.step{font:inherit;text-align:left;display:flex;gap:10px;align-items:center;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer}
+.step .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--card);color:var(--navy);display:grid;place-items:center;font-weight:700}
+.step b{display:block;font-size:15px;line-height:1.3}.step small{color:var(--muted);font-size:12px}
+.step[aria-selected="true"]{border-color:var(--navy);background:var(--card)}
+.step[aria-selected="true"] .n{background:var(--navy);color:var(--bg)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media (max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+.panel{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+canvas.sp{width:100%;aspect-ratio:1/1;max-width:100%;border-radius:12px;background:var(--space);display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.say{background:var(--card);border-radius:12px;padding:14px 16px}
+.say h3{font-family:var(--display);font-size:18px;margin:0 0 4px}
+.say p{margin:0}
+.clock{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.clock .t{font-family:var(--display);font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.clock .r{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-size:14px;font-weight:500;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
+.btn:hover{border-color:var(--navy)}.btn.primary{background:var(--navy);color:var(--bg);border-color:var(--navy)}
+label.chk{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+svg.chart{width:100%;height:auto;display:block}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.result{border-left:4px solid var(--gold);padding:8px 12px;background:var(--card);border-radius:0 10px 10px 0}
+.result.ok{border-color:var(--good)}
+.chain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:820px){.chain{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chain div{border-top:3px solid var(--gold);padding-top:8px;font-size:15px}
+.chain b{display:block;font-family:var(--display);font-size:17px}
+[hidden]{display:none!important}
+.ts{max-width:760px;display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:8px 10px;align-items:center}
+.ts .hd{font-size:13px;font-weight:700;color:var(--muted);text-align:center;letter-spacing:.03em}
+.ts .tl{font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap}
+.ts canvas{width:100%;aspect-ratio:1/1;max-width:100%;border-radius:8px;background:var(--space);display:block}
+.ts svg{width:100%;height:auto;display:block;background:var(--card);border-radius:8px}
+.ts .arrow{grid-column:1/-1;font-size:13px;color:var(--muted)}
+@media (max-width:480px){.ts .tl{white-space:normal;font-size:12px}}
+.read{border:1.5px solid var(--gold);border-radius:12px;padding:12px 16px}
+.read h3{font-family:var(--display);font-size:18px;margin:0 0 4px;color:var(--gold)}
+.read p{margin:0}
+.rtab{border-collapse:collapse;width:100%;min-width:480px;font-size:14px;margin-top:6px}
+.rtab th,.rtab td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.rtab th{color:var(--navy);font-weight:700}
+.rwrap{overflow-x:auto}
+.read b{color:var(--gold)}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">4강 · 빅뱅 우주론 — 바리온 음향진동(BAO)</div>
+    <h1>우주에 새겨진 150 Mpc의 자</h1>
+    <p class="lead">재결합 전의 우주는 빛과 보통 물질이 뒤섞인 뜨거운 스프였고, 그 안에서 소리가 퍼졌습니다. 38만 년에 그 소리가 멈춘 자리가 우주배경복사의 얼룩과 오늘날 은하 지도에 똑같은 크기로 남아 있습니다.</p>
+  </header>
+
+  <div class="steps" role="tablist">
+    <button class="step" role="tab" aria-selected="true" data-s="1"><span class="n">1</span><span><b>소리가 퍼진다</b><small>빅뱅 ~ 38만 년</small></span></button>
+    <button class="step" role="tab" aria-selected="false" data-s="2"><span class="n">2</span><span><b>소리가 멈춘다</b><small>38만 년 → 오늘</small></span></button>
+    <button class="step" role="tab" aria-selected="false" data-s="3"><span class="n">3</span><span><b>은하 지도에서 찾기</b><small>은하 짝 거리 세기</small></span></button>
+    <button class="step" role="tab" aria-selected="false" data-s="4"><span class="n">4</span><span><b>표준 자로 재기</b><small>거리와 팽창 역사</small></span></button>
+  </div>
+
+  <!-- 1·2단계: 한 점에서 퍼지는 소리 -->
+  <section class="stage" id="stA">
+    <div class="panel">
+      <canvas class="sp" id="ring" width="600" height="600" aria-label="한 점에서 퍼져 나가는 바리온 음향 파동"></canvas>
+      <div class="legend"><span><i style="background:var(--dm)"></i>암흑물질</span><span><i style="background:var(--bar)"></i>보통 물질(바리온)</span><span><i style="background:var(--ph)"></i>빛(광자)</span></div>
+    </div>
+    <div class="panel">
+      <div class="clock"><span class="t" id="tLabel">빅뱅 직후</span><span class="r" id="rLabel">파면 반지름 0 Mpc</span></div>
+      <input type="range" id="tSlider" min="0" max="200" step="1" value="0" aria-label="시간">
+      <div class="ticks"><span>빅뱅</span><span>38만 년 (재결합)</span><span>오늘</span></div>
+      <div class="btns"><button class="btn primary" id="play">재생</button><button class="btn" id="toRec">38만 년으로</button><button class="btn" id="toNow">오늘로</button><button class="btn" id="reset">처음으로</button></div>
+      <svg class="chart" id="prof" viewBox="0 0 600 250" role="img" aria-label="중심에서 거리에 따른 물질과 빛의 밀도"></svg>
+      <div class="say" id="sayA"></div>
+    </div>
+  </section>
+
+  <!-- 3단계: 은하 지도 -->
+  <section class="stage" id="stB" hidden>
+    <div class="panel">
+      <canvas class="sp" id="gal" width="600" height="600" aria-label="가상의 은하 분포 지도"></canvas>
+      <div class="legend"><span>한 변 1,200 Mpc (약 39억 광년)</span><span id="galCount"></span></div>
+      <p class="lead" id="galNote" style="margin:0;font-weight:700;text-align:center">실제로는 수많은 고리가 겹쳐 있어 눈으로는 보이지 않습니다</p>
+    </div>
+    <div class="panel">
+      <label for="nSeed">처음 덩어리(소리의 발생 지점) 수: <b id="nSeedOut">60</b>개</label>
+      <input type="range" id="nSeed" min="3" max="150" value="60">
+      <div class="btns"><button class="btn primary" id="regen">새 은하 지도</button><button class="btn" id="count">은하 짝 거리 세기</button></div>
+      <label class="chk"><input type="checkbox" id="showRings"> 숨은 고리 보기 (실제 관측에서는 볼 수 없음)</label>
+      <svg class="chart" id="xi" viewBox="0 0 600 270" role="img" aria-label="은하 짝 사이 거리 분포"></svg>
+      <div class="read" id="sayB"><h3>그래프 읽기</h3><p>은하를 둘씩 짝지어 거리를 재면 약 5억 광년(147 Mpc)에서 <b>살짝 많다</b> = BAO 봉우리 (2005년 첫 발견). 덩어리 수를 늘려 고리가 눈에 안 보여도 이 봉우리는 남습니다. 실제 관측(SDSS, DESI)은 수백만 개 은하로 이 일을 합니다.</p></div>
+    </div>
+  </section>
+
+  <!-- 4단계: 표준 자 -->
+  <section class="stage" id="stC" hidden>
+    <div class="panel">
+      <svg class="chart" id="sky" viewBox="0 0 600 600" role="img" aria-label="하늘에 보이는 150 Mpc 고리의 크기"></svg>
+    </div>
+    <div class="panel">
+      <label for="zS">은하 묶음의 적색편이 z (스펙트럼으로 잰 값): <b id="zOut">0.50</b></label>
+      <input type="range" id="zS" min="10" max="300" value="50">
+      <div class="btns"><button class="btn" data-z="0.38">z = 0.38</button><button class="btn" data-z="0.61">z = 0.61</button><button class="btn" data-z="1.5">z = 1.5</button><button class="btn" data-z="1090">우주배경복사 (z ≈ 1090)</button></div>
+      <label for="lS" style="margin-top:10px;display:block">우주 모형: 암흑에너지 비율 Ω<sub>Λ</sub> <b id="lOut">69%</b> <span style="color:var(--muted);font-size:13px">(나머지는 물질, 평평한 우주)</span></label>
+      <input type="range" id="lS" min="0" max="90" value="69">
+      <dl class="kv"><dt>고리의 크기 (지금 기준)</dt><dd>147 Mpc (약 4.8억 광년)</dd><dt>38만 년 당시 크기</dt><dd>약 0.135 Mpc (약 44만 광년, = 147 Mpc ÷ 1,090)</dd><dt>이 모형에서 그 은하까지 거리</dt><dd id="dOut"></dd><dt>하늘에서 보이는 각도</dt><dd id="aOut"></dd></dl>
+      <div class="read"><h3>이 자로 무엇을 재나?</h3><p>소리가 38만 년 동안 퍼진 거리(당시 약 0.135 Mpc(약 44만 광년), 우주가 약 1,100배 팽창한 지금 기준으로 147 Mpc)는 어느 우물에서나 같습니다. 같은 적색편이에서 이 자가 하늘에서 얼마나 크게 보이는지는 우주가 어떻게 팽창해 왔는지에 따라 달라집니다. 그래서 자의 각도를 재면 공간의 모양과 우주의 팽창 역사(암흑에너지)를 알아낼 수 있습니다.</p>
+        <div class="rwrap"><table class="rtab"><tr><th>어디서 재나</th><th>무엇을 보나</th><th>무엇을 알아내나</th></tr>
+        <tr><td>우주배경복사 (38만 년의 빛)</td><td>가장 진한 얼룩의 각도 (약 1°)</td><td>우주가 <b>평탄하다</b> (공간의 휘어짐)</td></tr>
+        <tr><td>여러 거리의 은하 (옆으로)</td><td>같은 z에서 은하 짝 봉우리가 보이는 각도</td><td>예상보다 작게 보이면 은하가 더 멀다 → 팽창이 쌓인 <b>거리</b></td></tr>
+        <tr><td>여러 거리의 은하 (앞뒤로)</td><td>같은 자의 앞뒤 길이 (적색편이 차이)</td><td>그때 우주의 <b>팽창 속도</b></td></tr>
+        <tr><td>위를 모두 이으면</td><td>거리와 팽창 속도의 시간별 변화</td><td>우주의 <b>팽창 역사</b>: 팽창이 점점 빨라진다 → 암흑에너지</td></tr></table></div>
+        <p style="margin-top:6px;font-size:14px;color:var(--muted)">구분할 것: 자(147 Mpc)는 모든 우물에서 하나로 같고, 얼룩의 진하기는 우물의 크기와 깊이에 따라 제각각입니다. 재는 데 쓰는 것은 자입니다.</p></div>
+      <div class="say"><h3>측정 도전</h3><p id="qText"></p>
+        <div class="btns" style="margin-top:8px"><button class="btn primary" id="newQ">새 측정값</button><button class="btn" id="checkQ">확인</button></div>
+        <div class="result" id="qRes" hidden style="margin-top:8px"></div></div>
+    </div>
+  </section>
+
+  <section class="chain" aria-label="한 줄 정리">
+    <div><b>① 소리</b>빛이 바리온을 밀어 소리가 바깥으로 퍼진다</div>
+    <div><b>② 동결</b>38만 년, 빛이 풀려나며 소리가 멈춘다 (당시 약 0.135 Mpc(약 44만 광년) → 지금 기준 147 Mpc)</div>
+    <div><b>③ 흔적</b>우주배경복사의 봉우리와 은하 짝 거리에 같은 크기가 남는다</div>
+    <div><b>④ 자</b>크기를 아는 자의 각도를 재면 거리를, 여러 거리면 팽창 역사를 안다</div>
+  </section>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const RS=147;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- 1·2단계 ---------- */
+const g=(r,c,s)=>Math.exp(-(r-c)*(r-c)/(2*s*s));
+const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+function state(u){
+  const rs=Math.min(u,1)*RS, m=sm((u-1)/0.8);
+  const before=u<=1;
+  const prR=before?rs:RS+(u-1)*300, prA=before?1:Math.max(0,1-(u-1)*1.5);
+  return {
+    rs,m,
+    dm:r=>(1-0.2*m)*g(r,0,10+8*m)+0.28*m*g(r,RS,12),
+    ba:r=>(before?1:(1-0.55*m))*g(r,rs,7+5*m)+0.5*m*g(r,0,12+6*m),
+    ph:r=>prA*g(r,prR,7+(before?0:(u-1)*22)),prR,prA
+  };
+}
+function timeLabel(u){
+  if(u<=0.001)return"빅뱅 직후";
+  if(u<1){const y=380000*u*u;return"빅뱅 후 약 "+(y<10000?Math.round(y/100)*100+"년":Math.round(y/10000)+"만 년");}
+  if(u<1.01)return"38만 년 — 재결합";
+  const y=380000*Math.pow(13.8e9/380000,u-1);
+  return y<1e8?"약 "+Math.round(y/1e4)+"만 년":y<1e9?"약 "+Math.round(y/1e8)+"억 년":u>=1.995?"오늘 (138억 년)":"약 "+(Math.round(y/1e8))+"억 년";
+}
+function drawRing(u){
+  const c=$("ring"),x=c.getContext("2d"),W=600,C=300,s=state(u);
+  x.globalCompositeOperation="source-over";x.fillStyle=css("--space");x.fillRect(0,0,W,W);
+  x.globalCompositeOperation="lighter";
+  const layers=[[s.dm,css("--dm"),0.9],[s.ba,css("--bar"),0.9],[s.ph,css("--ph"),u<=1?0.35:0]];
+  for(const [f,color,k] of layers){x.strokeStyle=color;x.lineWidth=2.4;
+    for(let r=1;r<300;r+=2){const a=f(r)*k;if(a<0.01)continue;x.globalAlpha=Math.min(1,a);x.beginPath();x.arc(C,C,r,0,Math.PI*2);x.stroke();}
+    const a0=f(0)*k;if(a0>0.01){x.globalAlpha=Math.min(1,a0);x.fillStyle=color;x.beginPath();x.arc(C,C,2,0,Math.PI*2);x.fill();}}
+  x.globalAlpha=1;x.globalCompositeOperation="source-over";
+  // 147 Mpc 눈금
+  x.setLineDash([4,6]);x.strokeStyle="rgba(255,255,255,.35)";x.lineWidth=1;x.beginPath();x.arc(C,C,RS,0,Math.PI*2);x.stroke();x.setLineDash([]);
+  x.fillStyle="rgba(255,255,255,.75)";x.font="14px "+css("--body");x.fillText("147 Mpc",C+RS*0.71+6,C-RS*0.71-6);
+  x.strokeStyle="rgba(255,255,255,.5)";x.beginPath();x.moveTo(C,C);x.lineTo(C+RS*0.71,C-RS*0.71);x.stroke();
+  photons(x,C,1,u,false);
+}
+function lab(x,t){x.save();x.globalAlpha=1;x.font="bold 15px "+css("--body");const w=x.measureText(t).width;x.fillStyle="rgba(5,8,20,.78)";x.fillRect(8,10,w+16,26);x.fillStyle=css("--ph");x.fillText(t,16,28);x.restore();}
+function hsh(i){const v=Math.sin(i*12.9898+78.233)*43758.5453;return v-Math.floor(v);}
+function photons(x,C,k,u,small){const N=small?40:90,col=css("--ph"),W=C*2;x.save();x.lineCap="round";
+  const ph=performance.now()/1000;
+  if(u<=1){const rs=Math.min(u,1)*RS;
+    for(let i=0;i<N;i++){const a=2*Math.PI*(i+hsh(i))/N,j=(hsh(i+7)-0.5)*12+Math.sin(ph*6+i)*3,r=(rs+j)*k;
+      const px=C+r*Math.cos(a),py=C+r*Math.sin(a),zz=small?3:5;
+      x.strokeStyle=col;x.globalAlpha=.9;x.lineWidth=small?1:1.4;x.beginPath();x.moveTo(px-zz,py-zz*0.6);x.lineTo(px+zz*0.4,py+zz);x.lineTo(px+zz,py-zz*0.3);x.stroke();}
+    if(!small&&u>0.05)lab(x,"빛: 바리온에 갇혀 계속 부딪힘");}
+  else{const d=(u-1)*620;
+    for(let i=0;i<N;i++){const a=2*Math.PI*(i+hsh(i))/N,r=(RS+d+(hsh(i+3)-0.5)*14)*k;if(r*1>W*0.75)continue;
+      const tail=Math.min(r-RS*k,(small?14:34)),ux=Math.cos(a),uy=Math.sin(a);
+      x.globalAlpha=1;x.strokeStyle=col;x.lineWidth=small?1.2:2;x.beginPath();x.moveTo(C+(r-tail)*ux,C+(r-tail)*uy);x.lineTo(C+r*ux,C+r*uy);x.stroke();
+      x.fillStyle=col;x.beginPath();x.arc(C+r*ux,C+r*uy,small?1.6:2.6,0,Math.PI*2);x.fill();}
+    if(!small){const gone=(RS+d)>C*1.45;lab(x,gone?"빛은 사방으로 빠져나갔음 → 지금 우주배경복사로 도착":"빛: 곧게 빠져나감 → 우주배경복사가 됨");}}
+  x.restore();}
+function drawProf(u){
+  const s=state(u),W=600,H=250,P={l:44,r:14,t:40,b:36};
+  const X=r=>P.l+r/300*(W-P.l-P.r),Y=v=>H-P.b-v/1.1*(H-P.t-P.b);
+  const path=f=>{let p="";for(let r=0;r<=300;r+=2)p+=(r?"L":"M")+X(r).toFixed(1)+","+Y(Math.min(f(r),1.1)).toFixed(1);return p;};
+  let h=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)"/>`;
+  for(const r of [0,50,100,150,200,250,300])h+=`<text x="${X(r)}" y="${H-P.b+18}" text-anchor="middle" font-size="13" fill="var(--muted)">${r}</text>`;
+  h+=`<text x="${W-P.r}" y="${H-4}" text-anchor="end" font-size="13" fill="var(--muted)">중심에서 거리 (Mpc)</text>`;
+  h+=`<text x="14" y="${H/2-10}" font-size="13" fill="var(--muted)" transform="rotate(-90 14 ${H/2-10})" text-anchor="middle">밀도</text>`;
+  h+=`<line x1="${X(RS)}" x2="${X(RS)}" y1="${P.t}" y2="${Y(0)}" stroke="var(--muted)" stroke-dasharray="4 5"/><text x="${X(RS)+4}" y="${Y(0)-6}" font-size="13" fill="var(--muted)" font-weight="700">147 Mpc</text>`;
+  const LN=[[s.dm,"var(--cDm)","암흑물질","",3],[s.ba,"var(--cBa)","바리온(보통 물질)","",3.5],[s.ph,"var(--cPh)","빛(광자)","7 5",2.5]];
+  for(const [f,c,,da,w] of LN)h+=`<path d="${path(f)}" fill="none" stroke="${c}" stroke-width="${w}" ${da?`stroke-dasharray="${da}"`:""}/>`;
+  const labs=[];
+  for(const [f,c,name] of LN){if(u>1.01&&f===s.ph)continue;let br=0,bv=-1;for(let r=0;r<=300;r+=2){const v=f(r);if(v>bv){bv=v;br=r;}}
+    if(bv<0.06)continue;const lx=Math.min(Math.max(X(br),P.l+46),W-P.r-70),ly=Math.max(Y(Math.min(bv,1.1))-8,P.t+10);
+    const m=labs.find(L=>Math.abs(L.x-lx)<30&&Math.abs(L.y-ly)<14);
+    const sn=name.split("(")[0];if(m){m.n+=" + "+sn;m.c="var(--ink)";m.t=true;}else labs.push({x:lx,y:ly,n:sn,c});}
+  labs.forEach((L,k)=>{for(let j=0;j<k;j++)if(Math.abs(labs[j].x-L.x)<120&&Math.abs(labs[j].y-L.y)<16)L.y=labs[j].y+18;
+    h+=`<text x="${L.x}" y="${L.y}" text-anchor="middle" font-size="13" font-weight="700" fill="${L.c}" paint-order="stroke" stroke="var(--bg)" stroke-width="4">${L.n}${L.t?" (함께)":""}</text>`;});
+  if(u>1.01&&s.prA>0.04){const ax=Math.min(X(s.prR),W-P.r-8),ay=Y(Math.min(s.prA,1.1))-24;
+    h+=`<text x="${Math.min(ax,W-P.r-150)}" y="${Math.max(ay,P.t+14)}" font-size="13" font-weight="700" fill="var(--cPh)" paint-order="stroke" stroke="var(--bg)" stroke-width="4">빛이 빠져나감 → 우주배경복사</text>`;}
+  if(u>1.01&&s.prA<=0.04)h+=`<text x="${W-P.r}" y="${P.t+14}" text-anchor="end" font-size="13" font-weight="700" fill="var(--cPh)">빛은 이미 떠남 (우주배경복사)</text>`;
+  h+=`<g font-size="13" font-weight="700">`;
+  LN.forEach(([,c,name,da,w],k)=>{const x0=P.l+k*170;h+=`<line x1="${x0}" x2="${x0+26}" y1="12" y2="12" stroke="${c}" stroke-width="${w}" ${da?`stroke-dasharray="${da}"`:""}/><text x="${x0+32}" y="16" fill="${c}">${name}</text>`;});
+  h+=`</g>`;
+  $("prof").innerHTML=h;
+}
+const SAY=[
+  [0,"한 점의 작은 덩어리","빅뱅 직후 어떤 한 점이 주변보다 조금 더 촘촘했습니다. 암흑물질도, 보통 물질도, 빛도 그 자리에 모여 있습니다."],
+  [0.05,"빛이 바리온을 밀어낸다","빛과 보통 물질(바리온)은 서로 세게 부딪히며 한 덩어리처럼 움직입니다. 빛의 압력이 바깥으로 밀어내, 소리 파동이 공 껍질처럼 퍼집니다. 속도는 빛의 약 57%입니다. 빛과 부딪히지 않는 암흑물질은 중심에 남습니다."],
+  [0.98,"38만 년: 소리가 멈춘다","우주가 약 3,000 K로 식어 전자가 원자핵에 붙자, 빛이 더 이상 부딪히지 않고 곧게 날아갑니다. 이 빛이 우주배경복사입니다. 밀어 줄 빛이 떠나자 바리온 껍질은 그 자리에서 멈춥니다. 당시 반지름은 약 0.135 Mpc(약 44만 광년)이었고, 그 뒤 우주가 약 1,100배 팽창해 지금 기준으로는 147 Mpc입니다."],
+  [1.05,"빛은 떠나고, 껍질은 남는다","풀려난 빛은 바깥으로 날아가 오늘 우리에게 우주배경복사로 도착합니다. 바리온 껍질은 그 자리에 남아, 우주배경복사 지도에도 이 크기의 얼룩(약 1° 봉우리)을 새깁니다."],
+  [1.3,"중력이 서로 끌어당긴다","중심의 암흑물질은 바리온을 끌어당기고, 껍질의 바리온은 암흑물질을 끌어당깁니다. 결국 두 물질 모두 중심과 147 Mpc 껍질, 두 곳에 몰립니다."],
+  [1.9,"오늘: 은하가 생긴 자리","물질이 많은 곳에서 은하가 생깁니다. 그래서 한 은하에서 147 Mpc 떨어진 곳에 은하가 조금 더 많습니다. 3단계에서 이 흔적을 찾아봅니다."]
+];
+let U=0,anim=null;
+function renderA(){
+  drawRing(U);drawProf(U);
+  $("tLabel").textContent=timeLabel(U);
+  $("rLabel").textContent=U<1?"파면 반지름 (지금 기준) "+Math.round(Math.min(U,1)*RS)+" Mpc":"바리온 껍질 147 Mpc (지금 기준)에 고정";
+  let s=SAY[0];for(const v of SAY)if(U>=v[0])s=v;
+  $("sayA").innerHTML=`<h3>${s[1]}</h3><p>${s[2]}</p>`;
+  $("tSlider").value=Math.round(U*100);
+}
+function stop(){if(anim){cancelAnimationFrame(anim);anim=null;}$("play").textContent="재생";}
+function playTo(end){stop();if(U>=end-0.001)U=0;$("play").textContent="멈춤";let last=performance.now();
+  const stepF=t=>{const dt=(t-last)/1000;last=t;U=Math.min(end,U+dt*(U<1?0.12:U<1.7?0.06:0.18));renderA();if(U<end)anim=requestAnimationFrame(stepF);else stop();};
+  anim=requestAnimationFrame(stepF);}
+$("tSlider").addEventListener("input",e=>{stop();U=e.target.value/100;renderA();});
+$("play").addEventListener("click",()=>{if(anim)stop();else playTo(curStep===1?1:2);});
+$("toRec").addEventListener("click",()=>{stop();U=1;renderA();});
+$("toNow").addEventListener("click",()=>{stop();U=2;renderA();});
+$("reset").addEventListener("click",()=>{stop();U=0;renderA();});
+
+/* ---------- 3단계 ---------- */
+const L=1200,SC=600/L;
+let gals=[],seeds=[];
+function randn(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+const wrap=v=>((v%L)+L)%L;
+function makeGal(){
+  const n=+$("nSeed").value;seeds=[];gals=[];
+  for(let i=0;i<n;i++){const sx=Math.random()*L,sy=Math.random()*L;seeds.push([sx,sy]);
+    for(let k=0;k<10;k++){const rr=Math.abs(randn())*26,a=Math.random()*2*Math.PI;gals.push([wrap(sx+rr*Math.cos(a)),wrap(sy+rr*Math.sin(a))]);}
+    for(let k=0;k<14;k++){const a=Math.random()*2*Math.PI,r=RS+randn()*8;gals.push([wrap(sx+r*Math.cos(a)),wrap(sy+r*Math.sin(a))]);}}
+  const nb=Math.round(gals.length*0.5);for(let i=0;i<nb;i++)gals.push([Math.random()*L,Math.random()*L]);
+  $("galCount").textContent="은하 "+gals.length.toLocaleString()+"개";
+  drawGal();countPairs();}
+function drawGal(){
+  const c=$("gal"),x=c.getContext("2d");x.fillStyle=css("--space");x.fillRect(0,0,600,600);
+  const show=$("showRings").checked;
+  for(const [a,b] of seeds){const gx=a*SC,gy=b*SC,gr=x.createRadialGradient(gx,gy,0,gx,gy,16);gr.addColorStop(0,"rgba(255,214,150,.55)");gr.addColorStop(1,"rgba(255,214,150,0)");x.fillStyle=gr;x.fillRect(gx-16,gy-16,32,32);}
+  if(show){for(const [a,b] of seeds)for(const dx of [-L,0,L])for(const dy of [-L,0,L]){const cx=(a+dx)*SC,cy=(b+dy)*SC;if(cx<-80||cx>680||cy<-80||cy>680)continue;
+      x.strokeStyle="rgba(220,228,255,.10)";x.lineWidth=12;x.beginPath();x.arc(cx,cy,RS*SC,0,Math.PI*2);x.stroke();
+      x.strokeStyle="rgba(220,228,255,.28)";x.lineWidth=1.2;x.beginPath();x.arc(cx,cy,RS*SC,0,Math.PI*2);x.stroke();}}
+  x.fillStyle="rgba(235,240,255,.85)";for(const [a,b] of gals){x.fillRect(a*SC-1,b*SC-1,2.2,2.2);}
+  if(seeds.length){let [a,b]=seeds[0];a=Math.min(Math.max(a,RS+20),L-RS-20);b=Math.min(Math.max(b,RS+20),L-RS-20);const x1=a*SC,y1=b*SC,x2=x1+RS*SC*Math.cos(-0.35),y2=y1+RS*SC*Math.sin(-0.35);
+    if(show){x.strokeStyle="rgba(220,228,255,.6)";x.lineWidth=1.4;x.beginPath();x.arc(x1,y1,RS*SC,0,Math.PI*2);x.stroke();}
+    x.strokeStyle="#fff";x.lineWidth=2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
+    x.fillStyle="#fff";for(const [px,py] of [[x1,y1],[x2,y2]]){x.beginPath();x.arc(px,py,3.5,0,Math.PI*2);x.fill();}
+    x.font="bold 13px "+css("--body");x.fillText("약 5억 광년",(x1+x2)/2-30,(y1+y2)/2+20);}
+  $("galNote").textContent=show?"숨은 고리를 일부러 보이게 한 모습입니다":"실제로는 수많은 고리가 겹쳐 있어 눈으로는 보이지 않습니다";
+  // 축척 막대
+  x.fillStyle="rgba(255,255,255,.85)";x.fillRect(20,575,RS*SC,3);x.font="13px "+css("--body");x.fillText("147 Mpc",20,568);
+}
+function countPairs(){
+  const B=10,NB=30,dd=new Float64Array(NB),n=gals.length;
+  for(let i=0;i<n;i++){const [ax,ay]=gals[i];for(let j=i+1;j<n;j++){let dx=Math.abs(ax-gals[j][0]),dy=Math.abs(ay-gals[j][1]);if(dx>L/2)dx=L-dx;if(dy>L/2)dy=L-dy;const r=Math.sqrt(dx*dx+dy*dy);if(r<300&&r>=0){dd[Math.floor(r/B)]++;}}}
+  const pairs=n*(n-1)/2,xi=[];
+  for(let k=2;k<NB;k++){const r0=k*B,r1=r0+B,rr=pairs*Math.PI*(r1*r1-r0*r0)/(L*L);xi.push([r0+B/2,dd[k]/rr-1]);}
+  drawXi(xi);}
+function drawXi(xi){
+  const W=600,H=270,P={l:50,r:14,t:26,b:40};
+  const use=xi.filter(p=>p[0]>=30);const maxV=Math.max(0.05,...use.map(p=>p[1]))*1.08,minV=Math.min(0,...use.map(p=>p[1]));
+  const X=r=>P.l+(r-25)/275*(W-P.l-P.r),Y=v=>H-P.b-(Math.max(Math.min(v,maxV),minV)-minV)/(maxV-minV)*(H-P.t-P.b);
+  let h=`<rect x="${P.l}" y="${P.t}" width="${W-P.l-P.r}" height="${H-P.t-P.b}" fill="var(--card)" rx="6"/>`;
+  for(const r of [50,100,150,200,250,300])h+=`<text x="${X(r)}" y="${H-P.b+18}" text-anchor="middle" font-size="13" fill="var(--muted)">${r}</text>`;
+  h+=`<text x="${W-P.r}" y="${H-4}" text-anchor="end" font-size="13" fill="var(--muted)">두 은하 사이 거리 (Mpc)</text>`;
+  h+=`<text x="16" y="${H/2-6}" font-size="13" fill="var(--muted)" transform="rotate(-90 16 ${H/2-6})" text-anchor="middle">짝의 수 (무작위 대비)</text>`;
+  const pts=use.map(p=>[p[0],p[1]]);const bw=(X(35)-X(25))*0.86;
+  for(const [r,v] of pts){const y1=Y(v),y0=Y(minV);h+=`<rect x="${(X(r)-bw/2).toFixed(1)}" y="${y1.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,y0-y1).toFixed(1)}" fill="var(--navy)" opacity=".55"/>`;}
+  const sm=pts.map((p,i)=>{const a=pts[Math.max(0,i-1)][1],b=p[1],c=pts[Math.min(pts.length-1,i+1)][1];return [p[0],(a+2*b+c)/4];});
+  let d="";sm.forEach(([r,v],i)=>{d+=(i?"L":"M")+X(r).toFixed(1)+","+Y(v).toFixed(1);});
+  h+=`<path d="${d}" fill="none" stroke="var(--cBa)" stroke-width="3" stroke-linejoin="round"/>`;
+  let pk=sm.filter(p=>p[0]>115&&p[0]<180).sort((a,b)=>b[1]-a[1])[0]||[RS,0];
+  const px=X(pk[0]),py=Y(pk[1]);
+  h+=`<line x1="${px+40}" y1="${py-44}" x2="${px+6}" y2="${py-8}" stroke="var(--ink)" stroke-width="2" marker-end="url(#xa)"/><text x="${px+44}" y="${py-48}" font-size="14" font-weight="700" fill="var(--ink)">BAO 봉우리 (약 5억 광년)</text>`;
+  h=`<defs><marker id="xa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>`+h;
+  $("xi").innerHTML=h;}
+$("nSeed").addEventListener("input",e=>{$("nSeedOut").textContent=e.target.value;});
+$("nSeed").addEventListener("change",makeGal);
+$("regen").addEventListener("click",makeGal);
+$("count").addEventListener("click",countPairs);
+$("showRings").addEventListener("change",drawGal);
+
+/* ---------- 4단계 ---------- */
+const DH=299792.458/67.7,OR=9.1e-5;let OL=0.69,OM=1-OL-OR;
+function DM(z){const n=4000;let s=0;const a1=1/(1+z);for(let i=0;i<n;i++){const a=a1+(1-a1)*(i+0.5)/n;const E=Math.sqrt(OR/a**4+OM/a**3+OL);s+=1/(a*a*E);}return DH*s*(1-a1)/n;}
+const zFromS=v=>v/100;
+let Z=0.5,qZ=null;
+function drawSky(z){
+  const d=DM(z),th=RS/d*180/Math.PI;
+  const W=600,C=300,R=270,maxDeg=25,px=th/maxDeg*R;
+  let h=`<circle cx="${C}" cy="${C}" r="${R}" fill="var(--space)"/>`;
+  const rnd=s=>{let t=s;return()=>{t=(t*16807)%2147483647;return t/2147483647;};};const r=rnd(7);
+  for(let i=0;i<160;i++){const a=r()*2*Math.PI,q=Math.sqrt(r())*R*0.98;h+=`<circle cx="${(C+q*Math.cos(a)).toFixed(1)}" cy="${(C+q*Math.sin(a)).toFixed(1)}" r="${(r()*1.3+0.3).toFixed(2)}" fill="#e8ecff" opacity="${(0.3+r()*0.6).toFixed(2)}"/>`;}
+  const shown=Math.max(px,1.5);
+  h+=`<circle cx="${C}" cy="${C}" r="${shown}" fill="none" stroke="${z>1000?"var(--ph)":"var(--bar)"}" stroke-width="${shown<6?2:3}"/>`;
+  // 보름달 비교
+  const moon=0.5/maxDeg*R;h+=`<circle cx="${C+R-40}" cy="${C+R-60}" r="${Math.max(moon,2)}" fill="#f4f1e0"/><text x="${C+R-40}" y="${C+R-60+moon+18}" text-anchor="middle" font-size="13" fill="#f4f1e0">보름달 0.5°</text>`;
+  h+=`<text x="${C}" y="${C-shown-10}" text-anchor="middle" font-size="15" font-weight="700" fill="${z>1000?"#6fd3ff":"#ffc54d"}">${th.toFixed(2)}°</text>`;
+  h+=`<text x="${C}" y="${C+R+0}" text-anchor="middle" font-size="13" fill="var(--muted)" dy="-8">하늘 지름 50°를 확대해 그림</text>`;
+  $("sky").innerHTML=h;
+  const ly=d*3.2616/100;
+  $("dOut").textContent=Math.round(d).toLocaleString()+" Mpc (약 "+(ly>=100?Math.round(ly/10)/10+"백억":Math.round(ly)+"억")+" 광년)";
+  $("aOut").textContent=th.toFixed(2)+"°";
+  $("zOut").textContent=z>1000?"1090 (우주배경복사)":z.toFixed(2);
+}
+function setZ(z){Z=z;if(z<10)$("zS").value=Math.round(z*100);drawSky(z);}
+function setL(l){OL=l;OM=1-OL-OR;$("lS").value=Math.round(l*100);$("lOut").textContent=Math.round(l*100)+"%";drawSky(Z);}
+$("lS").addEventListener("input",e=>setL(+e.target.value/100));
+$("zS").addEventListener("input",e=>setZ(zFromS(+e.target.value)));
+document.querySelectorAll("[data-z]").forEach(b=>b.addEventListener("click",()=>setZ(+b.dataset.z)));
+const QS=[0.38,0.51,0.61,0.71,0.93,1.32,2.33],QL=0.69;let qTh=null;
+function angAt(z,l){const o=OL;setLq(l);const t=RS/DM(z)*180/Math.PI;setLq(o);return t;}
+function setLq(l){OL=l;OM=1-OL-OR;}
+function newQ(){qZ=QS[Math.floor(Math.random()*QS.length)];qTh=angAt(qZ,QL);setZ(qZ);setL(0);
+  $("qText").innerHTML=`스펙트럼으로 적색편이가 <b>z = ${qZ.toFixed(2)}</b>인 은하들의 짝 거리를 세었더니, 147 Mpc 봉우리가 하늘에서 <b>${qTh.toFixed(2)}°</b>로 보였습니다. 암흑에너지 비율 슬라이더를 움직여, 이 각도가 나오는 우주 모형을 찾아보세요. (z 슬라이더는 그대로 두세요.)`;$("qRes").hidden=true;}
+$("newQ").addEventListener("click",newQ);
+$("checkQ").addEventListener("click",()=>{const r=$("qRes");r.hidden=false;if(qZ===null){r.classList.remove("ok");r.textContent="먼저 「새 측정값」을 눌러 문제를 받으세요.";return;}
+  if(Math.abs(Z-qZ)>0.005)setZ(qZ);
+  const ok=Math.abs(OL-QL)<=0.06;r.classList.toggle("ok",ok);
+  const th0=angAt(qZ,0);
+  r.innerHTML=ok?`성공! 관측과 맞는 우주는 암흑에너지가 약 ${Math.round(QL*100)}%인 우주입니다. 암흑에너지가 없는 우주였다면 같은 자가 ${th0.toFixed(2)}°로 더 크게 보였어야 합니다. 실제로는 더 작게 보였으니 은하가 그만큼 더 멀고, 우주가 최근에 더 빨리 팽창했다는 뜻입니다. 여러 z에서 이렇게 맞춰 보면 우주의 팽창 역사와 암흑에너지의 성질을 알아낼 수 있습니다.`:
+  (OL<QL?"이 모형에서는 고리가 관측보다 크게 보입니다. 은하가 더 멀어야 하니 암흑에너지를 늘려 보세요.":"이 모형에서는 고리가 관측보다 작게 보입니다. 암흑에너지를 조금 줄여 보세요.");});
+
+/* ---------- 단계 전환 ---------- */
+let curStep=1;
+function show(s){curStep=s;stop();
+  document.querySelectorAll(".step").forEach(b=>b.setAttribute("aria-selected",+b.dataset.s===s));
+  $("stA").hidden=s>2;$("stB").hidden=s!==3;$("stC").hidden=s!==4;
+  if(s===1){U=Math.min(U,0.6);renderA();}
+  if(s===2){U=Math.max(U,1);renderA();}
+  if(s===3&&!gals.length)makeGal();
+  if(s===4){drawSky(Z);if(qZ===null)newQ();}}
+document.querySelectorAll(".step").forEach(b=>b.addEventListener("click",()=>show(+b.dataset.s)));
+
+function drawLayer(cv,f,color){const x=cv.getContext("2d"),W=cv.width,C=W/2,k=C/300;
+  x.globalCompositeOperation="source-over";x.fillStyle=css("--space");x.fillRect(0,0,W,W);x.globalCompositeOperation="lighter";
+  x.strokeStyle=color;x.shadowColor=color;x.shadowBlur=6;x.lineWidth=1.6;
+  for(let r=1;r<300;r+=2){const a=f(r);if(a<0.01)continue;x.globalAlpha=Math.min(1,a);x.beginPath();x.arc(C,C,r*k,0,Math.PI*2);x.stroke();}
+  const a0=f(0);if(a0>0.01){x.globalAlpha=Math.min(1,a0);x.fillStyle=color;x.beginPath();x.arc(C,C,2.5,0,Math.PI*2);x.fill();}
+  x.globalAlpha=1;x.shadowBlur=0;x.globalCompositeOperation="source-over";}
+function miniProf(s,last){const W=200,H=120,pl=8,pr=8,pt=8,pb=18;const X=r=>pl+r/300*(W-pl-pr),Y=v=>H-pb-Math.min(v,1.1)/1.1*(H-pt-pb);
+  const path=f=>{let p="";for(let r=0;r<=300;r+=3)p+=(r?"L":"M")+X(r).toFixed(1)+","+Y(f(r)).toFixed(1);return p;};
+  let h=`<line x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}" stroke="var(--muted)"/><line x1="${X(RS)}" x2="${X(RS)}" y1="${pt}" y2="${H-pb}" stroke="var(--muted)" stroke-dasharray="3 4"/><text x="${X(RS)}" y="${H-4}" text-anchor="middle" font-size="11" fill="var(--muted)">147 Mpc</text>`;
+  h+=`<path d="${path(s.dm)}" fill="none" stroke="var(--cDm)" stroke-width="2"/><path d="${path(s.ba)}" fill="none" stroke="var(--cBa)" stroke-width="2.4"/><path d="${path(s.ph)}" fill="none" stroke="var(--cPh)" stroke-width="1.8" stroke-dasharray="5 4"/>`;
+  if(last){const yy=Y(s.ba(RS)+0.05);h+=`<path d="M${X(RS)},${yy-26} L${X(RS)},${yy-4}" stroke="var(--good)" stroke-width="3" marker-end="url(#ga)"/>`;}
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="질량 분포"><defs><marker id="ga" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--good)"/></marker></defs>${h}</svg>`;}
+function drawStrip(){const box=$("ts");const T=[[0.04,"빅뱅 직후"],[0.55,"약 11만 년"],[1.0,"38만 년 (재결합)"],[1.22,"빛이 빠져나가는 중"],[2.0,"오늘"]];
+  let html=`<span></span><span class="hd" style="color:var(--cBa)">바리온</span><span class="hd" style="color:var(--cPh)">빛</span><span class="hd">질량 분포</span>`;
+  T.forEach(([u,lab],i)=>{html+=`<span class="tl">${lab}</span><canvas width="200" height="200" id="tsb${i}" aria-label="${lab} 바리온 분포"></canvas><canvas width="200" height="200" id="tsp${i}" aria-label="${lab} 빛 분포"></canvas><div id="tsm${i}"></div>`;});
+  html+=`<span class="arrow">↓ 시간 · 질량 분포: <b style="color:var(--cDm)">보라</b> 암흑물질 · <b style="color:var(--cBa)">주황</b> 바리온 · <b style="color:var(--cPh)">파랑 점선</b> 빛 · <b style="color:var(--good)">초록 화살표</b> 147 Mpc 봉우리</span>`;
+  box.innerHTML=html;
+  T.forEach(([u],i)=>{const s=state(u);drawLayer($("tsb"+i),s.ba,css("--bar"));drawLayer($("tsp"+i),s.ph,css("--ph"));{const cv=$("tsp"+i),cx=cv.getContext("2d");photons(cx,cv.width/2,cv.width/2/300,u,true);}$("tsm"+i).innerHTML=miniProf(s,i===T.length-1);});}
+U=0.55;renderA();
+})();
+</script>
