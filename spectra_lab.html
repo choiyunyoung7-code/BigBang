@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스펙트럼 실습 · 세 장면 비교와 분광기 돌리기</title>
+<style>
+:root{--bg:#FAFAF8;--s1:#F1EFE8;--tx:#1F1E1B;--tx2:#5F5E5A;--ac:#1E2A55}
+@media (prefers-color-scheme: dark){:root{--bg:#1C1B19;--s1:#262521;--tx:#ECEAE3;--tx2:#A8A69C;--ac:#9fb0e8}}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+header{max-width:980px;margin:0 auto;padding:22px 18px 0}
+h1{font-size:22px;margin:0 0 4px} p{margin:0 0 14px;color:var(--tx2);font-size:15px;line-height:1.6}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav button{font:inherit;font-size:15px;padding:9px 16px;border-radius:10px;border:1.5px solid var(--ac);background:transparent;color:var(--ac);cursor:pointer}
+nav button.on{background:var(--ac);color:var(--bg);font-weight:600}
+iframe{display:none;width:100%;border:0;min-height:600px} iframe.on{display:block}
+</style></head><body>
+<header>
+<h1>스펙트럼 실습 — 세 장면 비교와 분광기 돌리기</h1>
+<p>① 세 장면을 바꿔 가며 연속 스펙트럼·흡수선·방출선을 비교하고, ② 분광기를 돌려 흡수선이 방출선으로 바뀌는 과정을 확인합니다.</p>
+<nav><button class="on" data-t="0">① 세 장면 비교하기</button><button data-t="1">② 분광기 돌리기</button></nav>
+</header>
+<iframe class="on" title="세 장면 비교" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ko&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1, viewport-fit=cover&quot;&gt;
+&lt;title&gt;별빛이 만드는 세 가지 스펙트럼&lt;/title&gt;
+&lt;link href=&quot;https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
+&lt;style&gt;
+:root{--bg:#FAFAF8;--surface-1:#F1EFE8;--surface-2:#E2DFD3;--text-primary:#1F1E1B;--text-secondary:#5F5E5A;--text-muted:#8A887F;--border-strong:rgba(0,0,0,.25);--radius:10px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root:not([data-theme=&quot;light&quot;]){--bg:#1C1B19;--surface-1:#262521;--surface-2:#35332E;--text-primary:#ECEAE3;--text-secondary:#A8A69C;--text-muted:#77756C;--border-strong:rgba(255,255,255,.28)}}
+:root[data-theme=&quot;dark&quot;]{--bg:#1C1B19;--surface-1:#262521;--surface-2:#35332E;--text-primary:#ECEAE3;--text-secondary:#A8A69C;--text-muted:#77756C;--border-strong:rgba(255,255,255,.28)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text-primary);font-family:&quot;Noto Sans KR&quot;,&quot;Apple SD Gothic Neo&quot;,&quot;Malgun Gothic&quot;,sans-serif;font-size:15px;line-height:1.7}
+main{max-width:760px;margin:0 auto;padding:28px 18px 56px}
+h1{font-size:24px;margin:0 0 6px;line-height:1.35}
+.sub{color:var(--text-secondary);margin:0 0 18px}
+button{font:inherit;font-size:14px;color:var(--text-primary);background:transparent;border:1px solid var(--border-strong);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--text-primary);outline-offset:2px}
+input[type=range]{accent-color:var(--text-primary);height:32px}
+svg{display:block;width:100%;height:auto}
+.ts{font-size:13px;fill:var(--text-secondary)}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;main&gt;
+&lt;h1&gt;별빛이 만드는 세 가지 스펙트럼&lt;/h1&gt;
+&lt;p class=&quot;sub&quot;&gt;별의 온도는 연속스펙트럼을, 기체 속 원자는 흡수선과 방출선을 만듭니다. 장면을 바꿔 가며 확인해 보세요.&lt;/p&gt;
+&lt;div style=&quot;display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px&quot; id=&quot;scn&quot;&gt;
+  &lt;button data-s=&quot;A&quot;&gt;① 별을 직접 보기&lt;/button&gt;
+  &lt;button data-s=&quot;B&quot;&gt;② 차가운 구름 너머로 보기&lt;/button&gt;
+  &lt;button data-s=&quot;C&quot;&gt;③ 구름을 옆에서 보기&lt;/button&gt;
+&lt;/div&gt;
+&lt;div style=&quot;display:flex;align-items:center;gap:12px;margin:0 0 8px&quot;&gt;
+  &lt;label for=&quot;T&quot; style=&quot;color:var(--text-secondary);min-width:84px&quot;&gt;별 표면 온도&lt;/label&gt;
+  &lt;input type=&quot;range&quot; id=&quot;T&quot; min=&quot;3000&quot; max=&quot;12000&quot; step=&quot;500&quot; value=&quot;6000&quot; style=&quot;flex:1&quot;&gt;
+  &lt;span id=&quot;To&quot; style=&quot;font-weight:500;min-width:64px;text-align:right&quot;&gt;6000 K&lt;/span&gt;
+&lt;/div&gt;
+&lt;div id=&quot;gasrow&quot;&gt;
+  &lt;div style=&quot;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px&quot;&gt;
+    &lt;span style=&quot;color:var(--text-secondary);min-width:84px&quot;&gt;기체 원소&lt;/span&gt;
+    &lt;span id=&quot;els&quot; style=&quot;display:flex;gap:8px;flex-wrap:wrap&quot;&gt;&lt;button data-e=&quot;H&quot;&gt;수소&lt;/button&gt;&lt;button data-e=&quot;Na&quot;&gt;나트륨&lt;/button&gt;&lt;button data-e=&quot;He&quot;&gt;헬륨&lt;/button&gt;&lt;button data-e=&quot;Mix&quot;&gt;섞인 구름 (수소+나트륨+헬륨)&lt;/button&gt;&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;div style=&quot;display:flex;align-items:center;gap:12px;margin:0 0 8px&quot;&gt;
+    &lt;label for=&quot;d&quot; style=&quot;color:var(--text-secondary);min-width:84px&quot;&gt;기체 밀도&lt;/label&gt;
+    &lt;input type=&quot;range&quot; id=&quot;d&quot; min=&quot;0.1&quot; max=&quot;1&quot; step=&quot;0.05&quot; value=&quot;0.7&quot; style=&quot;flex:1&quot;&gt;
+    &lt;span id=&quot;dO&quot; style=&quot;font-weight:500;min-width:64px;text-align:right&quot;&gt;0.70&lt;/span&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;svg viewBox=&quot;0 0 680 260&quot; role=&quot;img&quot; aria-label=&quot;별에서 나온 광자가 기체 구름을 지나 관측자에게 가는 모습&quot;&gt;
+  &lt;circle id=&quot;star&quot; cx=&quot;70&quot; cy=&quot;125&quot; r=&quot;44&quot; fill=&quot;#FFD8A0&quot;/&gt;
+  &lt;text class=&quot;ts&quot; x=&quot;70&quot; y=&quot;190&quot; text-anchor=&quot;middle&quot;&gt;별 (표면 온도 T)&lt;/text&gt;
+  &lt;circle id=&quot;cloud&quot; cx=&quot;330&quot; cy=&quot;125&quot; r=&quot;65&quot; fill=&quot;#8A8A83&quot; fill-opacity=&quot;0.3&quot; stroke=&quot;var(--border-strong)&quot; stroke-width=&quot;1.5&quot; stroke-dasharray=&quot;5 4&quot;/&gt;
+  &lt;text id=&quot;cloudl&quot; class=&quot;ts&quot; x=&quot;330&quot; y=&quot;30&quot; text-anchor=&quot;middle&quot;&gt;기체 구름&lt;/text&gt;
+  &lt;g id=&quot;obs&quot;&gt;&lt;ellipse cx=&quot;0&quot; cy=&quot;0&quot; rx=&quot;18&quot; ry=&quot;11&quot; fill=&quot;none&quot; stroke=&quot;var(--text-primary)&quot; stroke-width=&quot;1.8&quot;/&gt;&lt;circle cx=&quot;0&quot; cy=&quot;0&quot; r=&quot;5&quot; fill=&quot;var(--text-primary)&quot;/&gt;&lt;text id=&quot;obsl&quot; class=&quot;ts&quot; x=&quot;0&quot; y=&quot;26&quot; text-anchor=&quot;middle&quot;&gt;관측자&lt;/text&gt;&lt;/g&gt;
+  &lt;g id=&quot;ph&quot;&gt;&lt;/g&gt;
+&lt;/svg&gt;
+&lt;svg viewBox=&quot;0 0 680 290&quot; role=&quot;img&quot; aria-label=&quot;관측자가 보는 스펙트럼 띠와 상대 세기 그래프&quot; style=&quot;margin-top:8px&quot;&gt;
+  &lt;g id=&quot;strip&quot;&gt;&lt;/g&gt;
+  &lt;rect x=&quot;60&quot; y=&quot;20&quot; width=&quot;580&quot; height=&quot;40&quot; fill=&quot;none&quot; stroke=&quot;var(--border-strong)&quot; stroke-width=&quot;1&quot;/&gt;
+  &lt;text class=&quot;ts&quot; x=&quot;52&quot; y=&quot;45&quot; text-anchor=&quot;end&quot;&gt;띠&lt;/text&gt;
+  &lt;path id=&quot;gr&quot; d=&quot;&quot; fill=&quot;none&quot; stroke=&quot;var(--text-primary)&quot; stroke-width=&quot;2&quot;/&gt;
+  &lt;line x1=&quot;60&quot; y1=&quot;240&quot; x2=&quot;640&quot; y2=&quot;240&quot; stroke=&quot;var(--border-strong)&quot;/&gt;
+  &lt;line x1=&quot;60&quot; y1=&quot;90&quot; x2=&quot;60&quot; y2=&quot;240&quot; stroke=&quot;var(--border-strong)&quot;/&gt;
+  &lt;g id=&quot;tk&quot;&gt;&lt;/g&gt;&lt;g id=&quot;ln&quot;&gt;&lt;/g&gt;
+  &lt;text class=&quot;ts&quot; x=&quot;640&quot; y=&quot;282&quot; text-anchor=&quot;end&quot;&gt;파장 (nm)&lt;/text&gt;
+  &lt;text class=&quot;ts&quot; x=&quot;60&quot; y=&quot;82&quot;&gt;상대 세기&lt;/text&gt;
+&lt;/svg&gt;
+&lt;div id=&quot;cap&quot; style=&quot;color:var(--text-secondary);background:var(--surface-1);border-radius:var(--radius);padding:1rem;margin-top:8px&quot;&gt;&lt;/div&gt;
+&lt;p style=&quot;color:var(--text-muted);font-size:13px;margin-top:14px&quot;&gt;개념을 보여 주는 모형입니다. 선의 폭은 보기 쉽게 넓혔고, 별 온도에 따른 선 세기 변화는 반영하지 않았습니다.&lt;/p&gt;
+&lt;/main&gt;
+&lt;script&gt;
+var NS=&#x27;http://www.w3.org/2000/svg&#x27;,HK=1.4388e7,S=&#x27;B&#x27;,EL=&#x27;Na&#x27;,T=6000,DN=0.7;
+var LINES={H:[[656.3,1,&#x27;Hα 656&#x27;,0],[486.1,0.7,&#x27;Hβ 486&#x27;,0],[434.0,0.5,&#x27;Hγ 434&#x27;,0],[410.2,0.4,&#x27;Hδ 410&#x27;,0]],
+Na:[[589.0,1,&#x27;Na 589&#x27;,0],[589.6,1,&#x27;&#x27;,0]],
+He:[[447.1,0.5,&#x27;447&#x27;,0],[492.2,0.4,&#x27;492&#x27;,14],[501.6,0.6,&#x27;502&#x27;,0],[587.6,1,&#x27;588&#x27;,0],[667.8,0.5,&#x27;668&#x27;,0]]};
+LINES.Mix=[[410.2,0.4,&#x27;H 410&#x27;,0],[434.0,0.5,&#x27;H 434&#x27;,14],[447.1,0.5,&#x27;He 447&#x27;,0],[486.1,0.7,&#x27;H 486&#x27;,0],[492.2,0.4,&#x27;He 492&#x27;,14,&#x27;end&#x27;],[501.6,0.6,&#x27;He 502&#x27;,14,&#x27;start&#x27;],[587.6,1,&#x27;He 588&#x27;,14],[589.0,1,&#x27;Na 589&#x27;,0],[589.6,1,&#x27;&#x27;,0],[656.3,1,&#x27;H 656&#x27;,0],[667.8,0.5,&#x27;He 668&#x27;,14]];
+var NAME={H:&#x27;수소&#x27;,Na:&#x27;나트륨&#x27;,He:&#x27;헬륨&#x27;,Mix:&#x27;수소+나트륨+헬륨&#x27;};
+function $(i){return document.getElementById(i)}
+function wl(l){var r=0,g=0,b=0,f;
+if(l&lt;440){r=-(l-440)/60;b=1}else if(l&lt;490){g=(l-440)/50;b=1}else if(l&lt;510){g=1;b=-(l-510)/20}
+else if(l&lt;580){r=(l-510)/70;g=1}else if(l&lt;645){r=1;g=-(l-645)/65}else{r=1}
+if(l&lt;420)f=0.4+0.6*(l-380)/40;else if(l&gt;700)f=0.4+0.6*(750-l)/50;else f=1;
+return [r*f,g*f,b*f]}
+function rgb(c,k){function q(v){return Math.round(255*Math.pow(Math.max(0,Math.min(1,v*k)),0.8))}return &#x27;rgb(&#x27;+q(c[0])+&#x27;,&#x27;+q(c[1])+&#x27;,&#x27;+q(c[2])+&#x27;)&#x27;}
+function tcol(T){var t=T/100,r,g,b;
+r=t&lt;=66?255:329.698727446*Math.pow(t-60,-0.1332047592);
+g=t&lt;=66?99.4708025861*Math.log(t)-161.1195681661:288.1221695283*Math.pow(t-60,-0.0755148492);
+b=t&gt;=66?255:(t&lt;=19?0:138.5177312231*Math.log(t-10)-305.0447927307);
+function c(v){return Math.max(0,Math.min(255,Math.round(v)))}return &#x27;rgb(&#x27;+c(r)+&#x27;,&#x27;+c(g)+&#x27;,&#x27;+c(b)+&#x27;)&#x27;}
+function B(l){return 1/(Math.pow(l,5)*(Math.exp(HK/(l*T))-1))}
+var BM=1;function normB(){BM=0;for(var l=380;l&lt;=750;l+=2){var b=B(l);if(b&gt;BM)BM=b}}
+function G(l,c,s){var z=(l-c)/s;return Math.exp(-0.5*z*z)}
+function prof(l,s){var a=0;LINES[EL].forEach(function(x){a+=x[1]*G(l,x[0],s)});return a}
+function inten(l){if(S===&#x27;A&#x27;)return B(l)/BM;if(S===&#x27;B&#x27;)return B(l)/BM*Math.exp(-5*DN*prof(l,2));return Math.min(1,DN*prof(l,2))}
+function px(l){return 60+(l-380)/370*580}
+var strip=$(&#x27;strip&#x27;);
+for(var l=380;l&lt;750;l+=2){var r=document.createElementNS(NS,&#x27;rect&#x27;);r.setAttribute(&#x27;x&#x27;,px(l));r.setAttribute(&#x27;y&#x27;,20);r.setAttribute(&#x27;width&#x27;,px(l+2)-px(l)+0.6);r.setAttribute(&#x27;height&#x27;,40);strip.appendChild(r)}
+var SR=strip.children,tk=$(&#x27;tk&#x27;);
+for(var v=400;v&lt;=750;v+=50){var t=document.createElementNS(NS,&#x27;text&#x27;);t.setAttribute(&#x27;class&#x27;,&#x27;ts&#x27;);t.setAttribute(&#x27;x&#x27;,px(v));t.setAttribute(&#x27;y&#x27;,256);t.setAttribute(&#x27;text-anchor&#x27;,&#x27;middle&#x27;);t.textContent=v;tk.appendChild(t)}
+function drawSpec(){normB();var d=&#x27;&#x27;,i=0;
+for(var l=380;l&lt;750;l+=2)SR[i++].setAttribute(&#x27;fill&#x27;,rgb(wl(l+1),Math.min(1,inten(l)*1.15)));
+for(var l2=380;l2&lt;=750;l2++){d+=(l2===380?&#x27;M&#x27;:&#x27;L&#x27;)+px(l2).toFixed(1)+&#x27; &#x27;+(240-Math.min(1,inten(l2))*140).toFixed(1)}
+$(&#x27;gr&#x27;).setAttribute(&#x27;d&#x27;,d);
+var ln=$(&#x27;ln&#x27;);while(ln.firstChild)ln.removeChild(ln.firstChild);
+if(S!==&#x27;A&#x27;)LINES[EL].forEach(function(x){var q=document.createElementNS(NS,&#x27;line&#x27;);q.setAttribute(&#x27;x1&#x27;,px(x[0]));q.setAttribute(&#x27;x2&#x27;,px(x[0]));q.setAttribute(&#x27;y1&#x27;,100);q.setAttribute(&#x27;y2&#x27;,240);q.setAttribute(&#x27;stroke&#x27;,&#x27;var(--text-muted)&#x27;);q.setAttribute(&#x27;stroke-dasharray&#x27;,&#x27;3 4&#x27;);ln.appendChild(q);
+if(x[2]){var t=document.createElementNS(NS,&#x27;text&#x27;);t.setAttribute(&#x27;class&#x27;,&#x27;ts&#x27;);t.setAttribute(&#x27;x&#x27;,px(x[0]));t.setAttribute(&#x27;y&#x27;,96-x[3]);t.setAttribute(&#x27;text-anchor&#x27;,x[4]||&#x27;middle&#x27;);t.textContent=x[2];ln.appendChild(t)}})}
+var H=&#x27;&lt;b style=&quot;color:var(--text-primary)&quot;&gt;&#x27;;
+var CAP={A:H+&#x27;연속스펙트럼.&lt;/b&gt; 뜨겁고 밀도가 높은 별 표면에서 나온 빛입니다. 곡선의 모양은 표면 온도 T만으로 정해집니다. 온도를 바꿔 보세요: 낮으면 붉은 쪽이, 높으면 푸른 쪽이 밝아집니다.&#x27;,
+B:H+&#x27;흡수선.&lt;/b&gt; 별빛이 더 차가운 기체를 지나면 원자는 자기 고유의 에너지 준위 차이에 해당하는 파장의 광자만 흡수합니다. 흡수한 에너지는 임의의 방향으로 다시 방출되므로, 관측자 쪽으로 곧게 오는 그 파장의 빛만 줄어 어두운 선이 생깁니다.&#x27;,
+C:H+&#x27;방출선.&lt;/b&gt; 같은 구름을 별빛이 오는 방향이 아닌 옆에서 보면, 배경은 어둡고 구름이 다시 내보낸 고유 파장의 빛만 보입니다. 뜨겁고 옅은 기체인 성운에서 보이는 방출선이 이것입니다.&#x27;};
+var P=[],cx=330,cy=125,cr=65;
+function place(){var o=S===&#x27;C&#x27;?[330,228]:[620,125];$(&#x27;obs&#x27;).setAttribute(&#x27;transform&#x27;,&#x27;translate(&#x27;+o[0]+&#x27; &#x27;+o[1]+&#x27;)&#x27;);
+$(&#x27;obsl&#x27;).setAttribute(&#x27;y&#x27;,S===&#x27;C&#x27;?-18:26);$(&#x27;obsl&#x27;).textContent=S===&#x27;C&#x27;?&#x27;관측자 (옆에서 봄)&#x27;:&#x27;관측자&#x27;;
+$(&#x27;cloud&#x27;).style.display=S===&#x27;A&#x27;?&#x27;none&#x27;:&#x27;&#x27;;$(&#x27;cloudl&#x27;).style.display=S===&#x27;A&#x27;?&#x27;none&#x27;:&#x27;&#x27;;
+$(&#x27;cloud&#x27;).setAttribute(&#x27;fill-opacity&#x27;,0.15+0.45*DN);$(&#x27;cloudl&#x27;).textContent=&#x27;기체 구름 (&#x27;+NAME[EL]+&#x27;)&#x27;}
+function sampleL(){for(var i=0;i&lt;400;i++){var l=380+Math.random()*370;if(Math.random()&lt;B(l)/BM)return l}return 550}
+var gL=$(&#x27;ph&#x27;);
+function mk(l,x,y,vx,vy,re){var c=document.createElementNS(NS,&#x27;circle&#x27;);c.setAttribute(&#x27;r&#x27;,re?5:4);c.setAttribute(&#x27;fill&#x27;,rgb(wl(l),1));
+if(re){c.setAttribute(&#x27;stroke&#x27;,&#x27;var(--text-primary)&#x27;);c.setAttribute(&#x27;stroke-width&#x27;,&#x27;1.2&#x27;)}gL.appendChild(c);return {c:c,l:l,x:x,y:y,vx:vx,vy:vy,re:re,chk:false}}
+function reset(){while(gL.firstChild)gL.removeChild(gL.firstChild);P=[]}
+function absorbP(l){return Math.min(1,prof(l,14)*DN*1.1)}
+var fr=0;
+function loop(){fr++;
+if(fr%7===0&amp;&amp;P.length&lt;34)P.push(mk(sampleL(),112,125+(Math.random()-0.5)*80,2.6,0,false));
+for(var i=P.length-1;i&gt;=0;i--){var p=P[i];p.x+=p.vx;p.y+=p.vy;
+if(S!==&#x27;A&#x27;&amp;&amp;!p.re&amp;&amp;!p.chk){var dx=p.x-cx,dy=p.y-cy;if(dx*dx+dy*dy&lt;cr*cr){p.chk=true;
+if(Math.random()&lt;absorbP(p.l)){var a=Math.random()*6.2832,q=mk(p.l,p.x,p.y,2.6*Math.cos(a),2.6*Math.sin(a),true);q.chk=true;P.push(q);gL.removeChild(p.c);P.splice(i,1);continue}}}
+if(p.x&gt;650||p.x&lt;0||p.y&lt;0||p.y&gt;262){gL.removeChild(p.c);P.splice(i,1);continue}
+p.c.setAttribute(&#x27;cx&#x27;,p.x.toFixed(1));p.c.setAttribute(&#x27;cy&#x27;,p.y.toFixed(1))}
+requestAnimationFrame(loop)}
+function setBtn(){[[&#x27;#scn button&#x27;,&#x27;data-s&#x27;,S],[&#x27;#els button&#x27;,&#x27;data-e&#x27;,EL]].forEach(function(z){Array.prototype.forEach.call(document.querySelectorAll(z[0]),function(b){var on=b.getAttribute(z[1])===z[2];b.style.background=on?&#x27;var(--surface-2)&#x27;:&#x27;transparent&#x27;;b.style.fontWeight=on?&#x27;500&#x27;:&#x27;400&#x27;})});
+$(&#x27;gasrow&#x27;).style.display=S===&#x27;A&#x27;?&#x27;none&#x27;:&#x27;&#x27;}
+function draw(){$(&#x27;To&#x27;).textContent=T+&#x27; K&#x27;;$(&#x27;dO&#x27;).textContent=DN.toFixed(2);$(&#x27;star&#x27;).setAttribute(&#x27;fill&#x27;,tcol(T));setBtn();place();drawSpec();$(&#x27;cap&#x27;).innerHTML=CAP[S]}
+Array.prototype.forEach.call(document.querySelectorAll(&#x27;#scn button&#x27;),function(b){b.addEventListener(&#x27;click&#x27;,function(){S=b.getAttribute(&#x27;data-s&#x27;);reset();draw()})});
+Array.prototype.forEach.call(document.querySelectorAll(&#x27;#els button&#x27;),function(b){b.addEventListener(&#x27;click&#x27;,function(){EL=b.getAttribute(&#x27;data-e&#x27;);reset();draw()})});
+$(&#x27;T&#x27;).addEventListener(&#x27;input&#x27;,function(){T=+this.value;reset();draw()});
+$(&#x27;d&#x27;).addEventListener(&#x27;input&#x27;,function(){DN=+this.value;draw()});
+draw();loop();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
+<iframe title="분광기 돌리기" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;ko&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,viewport-fit=cover&quot;&gt;
+&lt;title&gt;분광기를 돌려 보자 · 키르히호프의 세 가지 스펙트럼&lt;/title&gt;
+&lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.googleapis.com&quot;&gt;
+&lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.gstatic.com&quot; crossorigin&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&amp;family=Noto+Sans+KR:wght@400;500;700&amp;display=swap&quot;&gt;
+&lt;style&gt;
+/* 강의 슬라이드 양식(흰 바탕·금색 라벨·명조 제목·회청색 카드·남색)을 따른 한 화면 실습 도구 */
+:root{
+  --bg:#ffffff;--card:#eef1f7;--ink:#1c2340;--muted:#5d6580;--line:#d5dae7;
+  --gold:#b8862b;--navy:#1e2a55;--cream:#fbf4e6;--accent:#c0392b;
+  --display:&quot;Nanum Myeongjo&quot;,&quot;AppleMyungjo&quot;,&quot;Batang&quot;,serif;
+  --body:&quot;Noto Sans KR&quot;,&quot;Apple SD Gothic Neo&quot;,&quot;Malgun Gothic&quot;,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding:24px max(16px,env(safe-area-inset-left,0px)) 48px}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.eyebrow{font-family:Calibri,Carlito,var(--body);font-size:14px;font-weight:700;color:var(--gold);letter-spacing:.04em}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(26px,3.6vw,38px);line-height:1.25;margin:4px 0 0}
+h2{font-family:var(--display);font-weight:800;font-size:19px;margin:0 0 8px}
+.lead{color:var(--muted);margin:6px 0 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.src{background:var(--card);border-radius:14px;padding:12px 16px}
+.src.b{background:var(--navy);color:#fff}
+.src .t{font-weight:700;color:var(--gold)}
+.src.b .t{color:#f0d9a8}
+.main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px}
+@media (max-width:860px){.main,.two{grid-template-columns:1fr}}
+.panel{background:var(--card);border-radius:16px;padding:16px}
+canvas{width:100%;height:auto;display:block;border-radius:12px;background:#fff;touch-action:none}
+.ctl{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;align-items:center;gap:12px}
+.row label{min-width:110px;font-weight:700;color:var(--navy);font-size:15px}
+.row input[type=range]{flex:1;accent-color:var(--navy)}
+.row .v{min-width:72px;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:inherit;font-weight:700;font-size:15px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;padding:4px 14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--navy);color:#fff}
+.chip.gold{border-color:var(--gold);color:var(--gold)}
+.chip.gold:hover{background:var(--cream)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.verdict{background:var(--cream);border:1.5px solid var(--gold);border-radius:14px;padding:12px 16px}
+.verdict .k{font-weight:700;color:var(--gold);margin-right:10px}
+.verdict .big{font-family:var(--display);font-weight:800;font-size:22px;color:var(--navy)}
+.verdict p{margin:4px 0 0}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.meter{font-size:14px;color:var(--muted)}
+.bar{height:10px;border-radius:6px;background:#fff;overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;border-radius:6px}
+.note{font-size:13px;color:var(--muted)}
+.q{background:var(--card);border-radius:14px;padding:14px 18px}
+.q ol{margin:6px 0 0;padding-left:22px}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class=&quot;wrap&quot;&gt;
+  &lt;header&gt;
+    &lt;div class=&quot;eyebrow&quot;&gt;빅뱅에서 문명까지 · 3강 · 분광학 실습&lt;/div&gt;
+    &lt;h1&gt;분광기를 돌려 보자 — 키르히호프의 세 가지 스펙트럼&lt;/h1&gt;
+    &lt;p class=&quot;lead&quot;&gt;왼쪽 그림에서 분광기(남색)를 끌거나 각도 막대를 움직여 보세요. 같은 광원과 같은 기체 구름인데도, 어디서 보느냐에 따라 스펙트럼이 바뀝니다.&lt;/p&gt;
+  &lt;/header&gt;
+
+  &lt;div class=&quot;two&quot;&gt;
+    &lt;div class=&quot;src&quot;&gt;&lt;span class=&quot;t&quot;&gt;① 열복사&lt;/span&gt; — 뜨거운 광원 전체가 내는 빛 · 모든 색이 이어진 &lt;b&gt;연속 스펙트럼&lt;/b&gt; · 온도가 색을 정한다&lt;/div&gt;
+    &lt;div class=&quot;src b&quot;&gt;&lt;span class=&quot;t&quot;&gt;② 원자의 빛&lt;/span&gt; — 기체 구름 속 원자가 특정 색만 내거나 흡수 · &lt;b&gt;선 스펙트럼&lt;/b&gt; · 원소가 선을 정한다&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;main&quot;&gt;
+    &lt;div class=&quot;panel&quot;&gt;
+      &lt;h2&gt;위에서 내려다본 실험실&lt;/h2&gt;
+      &lt;canvas id=&quot;scene&quot; width=&quot;1120&quot; height=&quot;760&quot; aria-label=&quot;광원, 기체 구름, 분광기 배치도&quot;&gt;&lt;/canvas&gt;
+      &lt;p class=&quot;note&quot;&gt;노란 원: 뜨거운 광원 · 가운데 구름: 차가운 기체 · 남색: 분광기(항상 구름 쪽을 봄) · 연한 부채꼴: 분광기의 시야&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;ctl&quot;&gt;
+      &lt;div class=&quot;panel&quot;&gt;
+        &lt;h2&gt;분광기로 본 스펙트럼&lt;/h2&gt;
+        &lt;canvas id=&quot;strip&quot; width=&quot;1040&quot; height=&quot;120&quot; aria-label=&quot;분광기 접안렌즈로 본 스펙트럼 띠&quot;&gt;&lt;/canvas&gt;
+        &lt;canvas id=&quot;graph&quot; width=&quot;1040&quot; height=&quot;330&quot; aria-label=&quot;파장별 빛의 세기 그래프&quot; style=&quot;margin-top:10px&quot;&gt;&lt;/canvas&gt;
+        &lt;div class=&quot;note&quot; style=&quot;margin-top:4px&quot;&gt;&lt;b style=&quot;color:var(--navy)&quot;&gt;━ 분광기에 들어온 빛&lt;/b&gt; &amp;nbsp; &lt;b style=&quot;color:var(--gold)&quot;&gt;┅ 구름이 없을 때 들어올 광원 빛(①)&lt;/b&gt; &amp;nbsp; · 세기는 자동 배율&lt;/div&gt;
+        &lt;div class=&quot;meters&quot;&gt;
+          &lt;div class=&quot;meter&quot;&gt;① 광원의 열복사가 들어오는 양&lt;div class=&quot;bar&quot;&gt;&lt;i id=&quot;m1&quot; style=&quot;background:var(--gold)&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;meter&quot;&gt;② 구름 원자가 내는 빛&lt;div class=&quot;bar&quot;&gt;&lt;i id=&quot;m2&quot; style=&quot;background:var(--navy)&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;verdict&quot; aria-live=&quot;polite&quot;&gt;
+        &lt;span class=&quot;k&quot;&gt;지금 보이는 것&lt;/span&gt;&lt;span class=&quot;big&quot; id=&quot;vt&quot;&gt;—&lt;/span&gt;
+        &lt;p id=&quot;vd&quot;&gt;&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;panel ctl&quot;&gt;
+    &lt;div class=&quot;row&quot;&gt;&lt;label for=&quot;ang&quot;&gt;분광기 각도&lt;/label&gt;&lt;input id=&quot;ang&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;180&quot; step=&quot;1&quot; value=&quot;0&quot;&gt;&lt;span class=&quot;v&quot; id=&quot;angv&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;row&quot;&gt;&lt;label&gt;기체 원소&lt;/label&gt;
+      &lt;div class=&quot;chips&quot; id=&quot;els&quot;&gt;
+        &lt;button class=&quot;chip&quot; data-el=&quot;H&quot; aria-pressed=&quot;true&quot;&gt;수소&lt;/button&gt;
+        &lt;button class=&quot;chip&quot; data-el=&quot;Na&quot; aria-pressed=&quot;false&quot;&gt;나트륨&lt;/button&gt;
+        &lt;button class=&quot;chip&quot; data-el=&quot;He&quot; aria-pressed=&quot;false&quot;&gt;헬륨&lt;/button&gt;
+        &lt;button class=&quot;chip&quot; data-el=&quot;Hg&quot; aria-pressed=&quot;false&quot;&gt;수은&lt;/button&gt;
+        &lt;button class=&quot;chip&quot; data-el=&quot;Mix&quot; aria-pressed=&quot;false&quot;&gt;섞인 구름 (수소+나트륨+헬륨)&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;row&quot;&gt;&lt;label for=&quot;ts&quot;&gt;광원 온도&lt;/label&gt;&lt;input id=&quot;ts&quot; type=&quot;range&quot; min=&quot;3000&quot; max=&quot;12000&quot; step=&quot;250&quot; value=&quot;6000&quot;&gt;&lt;span class=&quot;v&quot; id=&quot;tsv&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;row&quot;&gt;&lt;label for=&quot;tg&quot;&gt;구름 온도&lt;/label&gt;&lt;input id=&quot;tg&quot; type=&quot;range&quot; min=&quot;2000&quot; max=&quot;12000&quot; step=&quot;250&quot; value=&quot;4000&quot;&gt;&lt;span class=&quot;v&quot; id=&quot;tgv&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;row&quot;&gt;&lt;label for=&quot;den&quot;&gt;구름 밀도&lt;/label&gt;&lt;input id=&quot;den&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;3&quot; step=&quot;0.05&quot; value=&quot;1.2&quot;&gt;&lt;span class=&quot;v&quot; id=&quot;denv&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;row&quot;&gt;&lt;label&gt;바로 가기&lt;/label&gt;
+      &lt;div class=&quot;chips&quot;&gt;
+        &lt;button class=&quot;chip gold&quot; id=&quot;p1&quot;&gt;구름 치우고 광원 보기&lt;/button&gt;
+        &lt;button class=&quot;chip gold&quot; id=&quot;p2&quot;&gt;구름 너머로 광원 보기&lt;/button&gt;
+        &lt;button class=&quot;chip gold&quot; id=&quot;p3&quot;&gt;옆에서 구름만 보기&lt;/button&gt;
+        &lt;button class=&quot;chip&quot; id=&quot;cloudBtn&quot; aria-pressed=&quot;true&quot;&gt;기체 구름 있음&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;q&quot;&gt;
+    &lt;b style=&quot;color:var(--navy)&quot;&gt;탐구 질문&lt;/b&gt;
+    &lt;ol&gt;
+      &lt;li&gt;각도를 0°에서 90°로 천천히 돌리면 검은 선이 어떻게 변하나요? &lt;b&gt;선이 잠깐 사라지는 각도&lt;/b&gt;가 있다면 왜 그럴까요?&lt;/li&gt;
+      &lt;li&gt;흡수선과 방출선의 &lt;b&gt;위치&lt;/b&gt;를 비교해 보세요. 원소를 바꾸면 무엇이 달라지나요?&lt;/li&gt;
+      &lt;li&gt;구름 온도를 광원보다 높게 올리면, 구름 너머로 보아도 어떤 스펙트럼이 되나요?&lt;/li&gt;
+      &lt;li&gt;광원 온도를 바꾸면 ①과 ② 중 무엇이 변하나요?&lt;/li&gt;
+    &lt;/ol&gt;
+  &lt;/div&gt;
+  &lt;p class=&quot;note&quot;&gt;개념을 보여 주는 모형입니다. 선의 폭은 보기 쉽게 넓혔고, 세기는 화면마다 자동으로 맞춥니다. 구름이 내는 빛은 구름 온도의 열복사 세기에 원자의 흡수 정도를 곱해 계산합니다(키르히호프 법칙: 잘 흡수하는 파장을 잘 방출한다).&lt;/p&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+(()=&gt;{
+const LINES={
+  H:[[656.3,1],[486.1,.6],[434.0,.4],[410.2,.3]],
+  Na:[[589.0,1],[589.6,.9],[568.8,.12],[498.3,.08]],
+  He:[[447.1,.5],[471.3,.2],[492.2,.3],[501.6,.4],[587.6,1],[667.8,.5],[706.5,.4]],
+  Hg:[[404.7,.5],[435.8,1],[546.1,1],[577.0,.5],[579.1,.5]]
+};
+LINES.Mix=[...LINES.H,...LINES.Na,...LINES.He];
+const NAMES={H:&#x27;수소&#x27;,Na:&#x27;나트륨&#x27;,He:&#x27;헬륨&#x27;,Hg:&#x27;수은&#x27;,Mix:&#x27;수소·나트륨·헬륨&#x27;};
+const L0=380,L1=750,N=371;
+const lam=new Float64Array(N);for(let i=0;i&lt;N;i++)lam[i]=L0+(L1-L0)*i/(N-1);
+const st={ang:0,el:&#x27;H&#x27;,Ts:6000,Tg:4000,den:1.2,cloud:true};
+const $=id=&gt;document.getElementById(id);
+
+function planck(l,T){const x=14387770/(l*T);return 1/(Math.pow(l/500,5)*(Math.exp(x)-1));}
+function tau(l){let t=0;for(const [c,s] of LINES[st.el]){const w=1.6;t+=s*Math.exp(-0.5*((l-c)/w)**2);}return t*st.den*2.2;}
+function rgb(l){let r=0,g=0,b=0;
+  if(l&lt;440){r=-(l-440)/60;b=1}else if(l&lt;490){g=(l-440)/50;b=1}else if(l&lt;510){g=1;b=-(l-510)/20}
+  else if(l&lt;580){r=(l-510)/70;g=1}else if(l&lt;645){r=1;g=-(l-645)/65}else{r=1}
+  let f=1;if(l&lt;420)f=.3+.7*(l-380)/40;else if(l&gt;700)f=.3+.7*(750-l)/50;
+  return [r*f,g*f,b*f];}
+
+// geometry (canvas units 1120x760)
+const C={x:690,y:390},RC=110,R=290,S={x:150,y:390},RS=56,FOV=11*Math.PI/180;
+function specPos(a){const t=a*Math.PI/180;return {x:C.x+R*Math.cos(t),y:C.y-R*Math.sin(t)};}
+function geom(){
+  const P=specPos(st.ang);
+  const vc={x:C.x-P.x,y:C.y-P.y},vs={x:S.x-P.x,y:S.y-P.y};
+  const dc=Math.hypot(vc.x,vc.y),ds=Math.hypot(vs.x,vs.y);
+  let phi=Math.acos(Math.max(-1,Math.min(1,(vc.x*vs.x+vc.y*vs.y)/(dc*ds))));
+  const rho=Math.asin(RS/ds);
+  const SOFT=9*Math.PI/180,lo=FOV-rho-SOFT,hi=FOV+rho+SOFT;let f=(hi-phi)/(hi-lo);f=Math.max(0,Math.min(1,f));f=f*f*(3-2*f);
+  // chord of sight line P-&gt;S through cloud
+  const ux=vs.x/ds,uy=vs.y/ds,px=C.x-P.x,py=C.y-P.y;const proj=px*ux+py*uy;
+  const dperp=Math.abs(px*uy-py*ux);let chord=0;
+  if(proj&gt;0&amp;&amp;dperp&lt;RC)chord=Math.sqrt(RC*RC-dperp*dperp)/RC; // 0..1
+  return {P,f,chord};
+}
+function compute(){
+  const g=geom();const I=new Float64Array(N),cont=new Float64Array(N);
+  let em=0,src=0;
+  for(let i=0;i&lt;N;i++){const l=lam[i];
+    const t=st.cloud?tau(l):0;
+    const bs=planck(l,st.Ts)*g.f;
+    const tin=t*g.chord;
+    const e=st.cloud?planck(l,st.Tg)*(1-Math.exp(-t)):0;
+    I[i]=bs*Math.exp(-tin)+e;cont[i]=bs;em+=e;src+=bs;}
+  return {I,cont,g,em,src};
+}
+function classify(r){
+  const {I,cont}=r;let mx=0;for(const v of I)mx=Math.max(mx,v);
+  const ref=planck(550,Math.max(st.Ts,st.Tg));
+  if(mx&lt;ref*0.004)return [&#x27;거의 어둡다&#x27;,&#x27;분광기 시야에 광원도, 빛나는 기체도 없습니다. 각도를 바꿔 보세요.&#x27;];
+  if(!st.cloud||st.den&lt;0.02)return [&#x27;연속 스펙트럼&#x27;,&#x27;광원의 ① 열복사가 그대로 들어옵니다. 모든 색이 끊김 없이 이어집니다. (키르히호프 규칙 1)&#x27;];
+  // strongest line
+  let best=null,bs=-1;for(const [c,s] of LINES[st.el])if(s&gt;bs){bs=s;best=c;}
+  const i=Math.round((best-L0)/(L1-L0)*(N-1));
+  const line=I[i],c=cont[i];
+  const cmax=Math.max(...cont);
+  if(cmax&lt;mx*0.05)return [&#x27;방출선&#x27;,&#x27;광원은 시야 밖이고, 구름 속 원자가 내는 ② 원자의 빛만 들어옵니다. 어두운 바탕에 밝은 선 — &#x27;+NAMES[st.el]+&#x27;의 지문입니다. (키르히호프 규칙 2)&#x27;];
+  if(line&lt;c*0.85)return [&#x27;흡수선&#x27;,&#x27;광원의 ① 열복사가 더 차가운 구름을 지나면서, 구름 원자가 자기 색만 빼앗아 갑니다. 연속 스펙트럼 위의 검은 선 — 위치는 방출선과 같습니다. (키르히호프 규칙 3)&#x27;];
+  if(line&gt;c*1.15){
+    if(r.g.chord&gt;0.05&amp;&amp;st.Tg&gt;st.Ts)return [&#x27;연속 스펙트럼 + 밝은 선&#x27;,&#x27;구름이 광원보다 뜨거워서, 구름 원자가 빼앗는 빛보다 내는 빛이 더 큽니다. 구름 너머로 보아도 밝은 선이 됩니다.&#x27;];
+    return [&#x27;연속 스펙트럼 + 밝은 선&#x27;,&#x27;광원 빛(①)이 구름을 비켜 시야에 들어오고, 구름이 내는 빛(②)도 함께 들어옵니다. 연속 스펙트럼 위에 밝은 선이 겹쳐 보입니다.&#x27;];}
+  return [&#x27;선이 거의 안 보인다&#x27;,&#x27;구름이 빼앗는 빛과 구름이 내는 빛이 비슷해 서로 상쇄되는 순간입니다. 흡수선이 방출선으로 바뀌는 경계예요.&#x27;];
+}
+
+const sc=$(&#x27;scene&#x27;),sx=sc.getContext(&#x27;2d&#x27;);
+function drawScene(r){
+  const g=r.g,P=g.P;sx.clearRect(0,0,sc.width,sc.height);
+  sx.fillStyle=&#x27;#fff&#x27;;sx.fillRect(0,0,sc.width,sc.height);
+  // orbit
+  sx.setLineDash([8,10]);sx.strokeStyle=&#x27;#c7cde0&#x27;;sx.lineWidth=2;sx.beginPath();sx.arc(C.x,C.y,R,Math.PI,2*Math.PI);sx.stroke();sx.setLineDash([]);
+  // fov cone
+  const dir=Math.atan2(C.y-P.y,C.x-P.x),len=900;
+  sx.fillStyle=&#x27;rgba(30,42,85,.08)&#x27;;sx.beginPath();sx.moveTo(P.x,P.y);
+  sx.lineTo(P.x+len*Math.cos(dir-FOV),P.y+len*Math.sin(dir-FOV));sx.lineTo(P.x+len*Math.cos(dir+FOV),P.y+len*Math.sin(dir+FOV));sx.closePath();sx.fill();
+  // source glow
+  const tcol=starColor(st.Ts);
+  const gr=sx.createRadialGradient(S.x,S.y,10,S.x,S.y,150);gr.addColorStop(0,`rgba(${tcol},.55)`);gr.addColorStop(1,`rgba(${tcol},0)`);
+  sx.fillStyle=gr;sx.beginPath();sx.arc(S.x,S.y,150,0,7);sx.fill();
+  sx.fillStyle=`rgb(${tcol})`;sx.strokeStyle=&#x27;#b8862b&#x27;;sx.lineWidth=3;sx.beginPath();sx.arc(S.x,S.y,RS,0,7);sx.fill();sx.stroke();
+  sx.fillStyle=&#x27;#1c2340&#x27;;sx.font=&#x27;700 26px &quot;Noto Sans KR&quot;,sans-serif&#x27;;sx.textAlign=&#x27;center&#x27;;
+  sx.fillText(&#x27;뜨거운 광원&#x27;,S.x,S.y+RS+40);sx.font=&#x27;22px &quot;Noto Sans KR&quot;,sans-serif&#x27;;sx.fillStyle=&#x27;#5d6580&#x27;;sx.fillText(st.Ts+&#x27; K&#x27;,S.x,S.y+RS+68);
+  // cloud
+  if(st.cloud){
+    const a=Math.min(.75,.15+st.den*.22);
+    const cg=sx.createRadialGradient(C.x,C.y,10,C.x,C.y,RC);cg.addColorStop(0,`rgba(120,140,200,${a})`);cg.addColorStop(1,&#x27;rgba(120,140,200,.08)&#x27;);
+    sx.fillStyle=cg;sx.beginPath();
+    for(let k=0;k&lt;=36;k++){const t=k/36*2*Math.PI,rr=RC*(1+.06*Math.sin(5*t)+.04*Math.cos(3*t));const x=C.x+rr*Math.cos(t),y=C.y+rr*Math.sin(t);k?sx.lineTo(x,y):sx.moveTo(x,y);}
+    sx.fill();
+    sx.fillStyle=&#x27;#1e2a55&#x27;;sx.font=&#x27;700 26px &quot;Noto Sans KR&quot;,sans-serif&#x27;;sx.fillText(NAMES[st.el]+&#x27; 기체 구름&#x27;,C.x,C.y+RC+40);
+    sx.font=&#x27;22px &quot;Noto Sans KR&quot;,sans-serif&#x27;;sx.fillStyle=&#x27;#5d6580&#x27;;sx.fillText(st.Tg+&#x27; K&#x27;,C.x,C.y+RC+68);
+  }
+  // sight line to source when in view
+  if(g.f&gt;0.01){sx.strokeStyle=`rgba(184,134,43,${.25+.6*g.f})`;sx.lineWidth=4;sx.beginPath();sx.moveTo(S.x,S.y);sx.lineTo(P.x,P.y);sx.stroke();}
+  // spectroscope
+  sx.save();sx.translate(P.x,P.y);sx.rotate(dir);
+  sx.fillStyle=&#x27;#1e2a55&#x27;;sx.beginPath();sx.roundRect(-36,-16,72,32,8);sx.fill();
+  sx.fillStyle=&#x27;#b8862b&#x27;;sx.beginPath();sx.moveTo(36,-20);sx.lineTo(52,-26);sx.lineTo(52,26);sx.lineTo(36,20);sx.closePath();sx.fill();
+  sx.restore();
+  sx.fillStyle=&#x27;#1e2a55&#x27;;sx.font=&#x27;700 24px &quot;Noto Sans KR&quot;,sans-serif&#x27;;
+  const lx=Math.min(sc.width-80,P.x),ly=P.y-48;sx.fillText(&#x27;분광기 &#x27;+st.ang+&#x27;°&#x27;,lx,ly);
+}
+function starColor(T){const t=T/100;let r,g,b;
+  r=t&lt;=66?255:329.698727446*Math.pow(t-60,-0.1332047592);
+  g=t&lt;=66?99.4708025861*Math.log(t)-161.1195681661:288.1221695283*Math.pow(t-60,-0.0755148492);
+  b=t&gt;=66?255:(t&lt;=19?0:138.5177312231*Math.log(t-10)-305.0447927307);
+  return [r,g,b].map(v=&gt;Math.max(0,Math.min(255,Math.round(v)))).join(&#x27;,&#x27;);}
+
+const sp=$(&#x27;strip&#x27;),spx=sp.getContext(&#x27;2d&#x27;),gp=$(&#x27;graph&#x27;),gx=gp.getContext(&#x27;2d&#x27;);
+function drawSpec(r){
+  let mx=0;for(const v of r.I)mx=Math.max(mx,v);
+  const ref=planck(550,Math.max(st.Ts,st.Tg));const scale=Math.max(mx,ref*0.004);
+  // strip
+  const W=sp.width,H=sp.height;spx.fillStyle=&#x27;#000&#x27;;spx.fillRect(0,0,W,H);
+  for(let x=0;x&lt;W;x++){const t=x/(W-1),l=L0+(L1-L0)*t;const i=Math.round(t*(N-1));
+    const v=Math.pow(Math.max(0,r.I[i]/scale),0.6);const [cr,cg,cb]=rgb(l);
+    spx.fillStyle=`rgb(${Math.round(255*cr*v)},${Math.round(255*cg*v)},${Math.round(255*cb*v)})`;spx.fillRect(x,0,1,H);}
+  // graph
+  const GW=gp.width,GH=gp.height,ml=70,mb=50,mt=16,mr=16;gx.clearRect(0,0,GW,GH);gx.fillStyle=&#x27;#fff&#x27;;gx.fillRect(0,0,GW,GH);
+  const X=l=&gt;ml+(l-L0)/(L1-L0)*(GW-ml-mr),Y=v=&gt;GH-mb-(v/scale)*(GH-mb-mt)*0.85;
+  // rainbow baseline
+  for(let l=L0;l&lt;L1;l+=1){const [cr,cg,cb]=rgb(l);gx.fillStyle=`rgb(${cr*255|0},${cg*255|0},${cb*255|0})`;gx.fillRect(X(l),GH-mb+4,X(l+1)-X(l)+1,8);}
+  gx.strokeStyle=&#x27;#d5dae7&#x27;;gx.lineWidth=2;gx.beginPath();gx.moveTo(ml,mt);gx.lineTo(ml,GH-mb);gx.lineTo(GW-mr,GH-mb);gx.stroke();
+  gx.fillStyle=&#x27;#5d6580&#x27;;gx.font=&#x27;22px &quot;Noto Sans KR&quot;,sans-serif&#x27;;gx.textAlign=&#x27;center&#x27;;
+  for(const l of [400,450,500,550,600,650,700,750])gx.fillText(l,X(l),GH-mb+38);
+  gx.save();gx.translate(24,(GH-mb)/2);gx.rotate(-Math.PI/2);gx.fillText(&#x27;세기&#x27;,0,0);gx.restore();
+  gx.textAlign=&#x27;right&#x27;;gx.fillText(&#x27;파장 (nm)&#x27;,GW-mr,GH-mb-10);
+  // continuum (dashed)
+  gx.setLineDash([8,8]);gx.strokeStyle=&#x27;#b8862b&#x27;;gx.lineWidth=2.5;gx.beginPath();
+  for(let i=0;i&lt;N;i++){const x=X(lam[i]),y=Y(r.cont[i]);i?gx.lineTo(x,y):gx.moveTo(x,y);}gx.stroke();gx.setLineDash([]);
+  gx.strokeStyle=&#x27;#1e2a55&#x27;;gx.lineWidth=3.5;gx.beginPath();
+  for(let i=0;i&lt;N;i++){const x=X(lam[i]),y=Y(r.I[i]);i?gx.lineTo(x,y):gx.moveTo(x,y);}gx.stroke();
+  // meters
+  const tot=r.src+r.em||1;$(&#x27;m1&#x27;).style.width=(100*r.src/Math.max(tot,1e-12)).toFixed(0)+&#x27;%&#x27;;$(&#x27;m2&#x27;).style.width=(100*r.em/Math.max(tot,1e-12)).toFixed(0)+&#x27;%&#x27;;
+}
+function update(){
+  $(&#x27;angv&#x27;).textContent=st.ang+&#x27;°&#x27;;$(&#x27;tsv&#x27;).textContent=st.Ts+&#x27; K&#x27;;$(&#x27;tgv&#x27;).textContent=st.Tg+&#x27; K&#x27;;$(&#x27;denv&#x27;).textContent=st.den.toFixed(2);
+  const r=compute();drawScene(r);drawSpec(r);const [t,dsc]=classify(r);$(&#x27;vt&#x27;).textContent=t;$(&#x27;vd&#x27;).textContent=dsc;
+}
+// controls
+$(&#x27;ang&#x27;).oninput=e=&gt;{st.ang=+e.target.value;update();};
+$(&#x27;ts&#x27;).oninput=e=&gt;{st.Ts=+e.target.value;update();};
+$(&#x27;tg&#x27;).oninput=e=&gt;{st.Tg=+e.target.value;update();};
+$(&#x27;den&#x27;).oninput=e=&gt;{st.den=+e.target.value;update();};
+document.querySelectorAll(&#x27;#els .chip&#x27;).forEach(b=&gt;b.onclick=()=&gt;{st.el=b.dataset.el;
+  document.querySelectorAll(&#x27;#els .chip&#x27;).forEach(o=&gt;o.setAttribute(&#x27;aria-pressed&#x27;,o===b));update();});
+function setCloud(on){st.cloud=on;const b=$(&#x27;cloudBtn&#x27;);b.setAttribute(&#x27;aria-pressed&#x27;,on);b.textContent=on?&#x27;기체 구름 있음&#x27;:&#x27;기체 구름 없음&#x27;;update();}
+$(&#x27;cloudBtn&#x27;).onclick=()=&gt;setCloud(!st.cloud);
+function setAng(a){st.ang=a;$(&#x27;ang&#x27;).value=a;}
+$(&#x27;p1&#x27;).onclick=()=&gt;{setAng(0);setCloud(false);};
+$(&#x27;p2&#x27;).onclick=()=&gt;{setAng(0);setCloud(true);};
+$(&#x27;p3&#x27;).onclick=()=&gt;{setAng(90);setCloud(true);};
+// drag spectroscope
+let drag=false;
+function toAng(ev){const rc=sc.getBoundingClientRect();const x=(ev.clientX-rc.left)*sc.width/rc.width,y=(ev.clientY-rc.top)*sc.height/rc.height;
+  let a=Math.atan2(C.y-y,x-C.x)*180/Math.PI;if(a&lt;0)a=a&lt;-90?180:0;return Math.round(Math.max(0,Math.min(180,a)));}
+sc.addEventListener(&#x27;pointerdown&#x27;,e=&gt;{const g=geom();const rc=sc.getBoundingClientRect();
+  const x=(e.clientX-rc.left)*sc.width/rc.width,y=(e.clientY-rc.top)*sc.height/rc.height;
+  if(Math.hypot(x-g.P.x,y-g.P.y)&lt;80||Math.abs(Math.hypot(x-C.x,y-C.y)-R)&lt;60){drag=true;sc.setPointerCapture(e.pointerId);setAng(toAng(e));update();}});
+sc.addEventListener(&#x27;pointermove&#x27;,e=&gt;{if(drag){setAng(toAng(e));update();}});
+sc.addEventListener(&#x27;pointerup&#x27;,()=&gt;drag=false);
+if(!CanvasRenderingContext2D.prototype.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h);};}
+update();
+document.fonts&amp;&amp;document.fonts.ready.then(update);
+})();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
+<script>
+const fr=[...document.querySelectorAll('iframe')],bt=[...document.querySelectorAll('nav button')];
+function fit(f){try{const d=f.contentDocument;if(d&&d.body)f.style.height=(d.documentElement.scrollHeight+8)+'px';}catch(e){}}
+fr.forEach(f=>{f.addEventListener('load',()=>{fit(f);try{new ResizeObserver(()=>fit(f)).observe(f.contentDocument.body);}catch(e){}});});
+function show(i){fr.forEach((f,k)=>f.classList.toggle('on',k==i));bt.forEach((b,k)=>b.classList.toggle('on',k==i));fit(fr[i]);try{history.replaceState(null,'','#'+(i+1));}catch(e){}}
+bt.forEach(b=>b.onclick=()=>show(+b.dataset.t));
+if(location.hash==='#2')show(1);
+</script></body></html>
