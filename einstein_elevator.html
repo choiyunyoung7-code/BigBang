@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>아인슈타인의 엘리베이터 · 등가원리 사고실험</title>
+<style>
+:root{--navy:#1E2A55;--gold:#B8862B;--card:#EEF1F7;--cream:#FBF4E6;--ink:#1F2433;--gray:#5d6580;--red:#C0392B}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px 18px 40px}
+.lab{color:var(--gold);font-weight:700;font-size:14px;margin:0}
+h1{font-family:"AppleMyungjo","Noto Serif KR",serif;color:var(--navy);font-size:30px;margin:4px 0 6px;font-weight:600}
+.sub{color:var(--gray);margin:0 0 16px;font-size:15px;line-height:1.6}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.row b{min-width:84px;color:var(--navy);font-size:15px}
+button{font:inherit;font-size:15px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;padding:7px 15px;cursor:pointer}
+button.on{background:var(--navy);color:#fff}
+button.act{border-color:var(--gold);color:#7a5a17;background:var(--cream)}
+button.act:hover{background:#f5e7c8}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+.card{background:var(--card);border-radius:14px;padding:12px}
+.card h3{margin:2px 4px 8px;font-size:17px;color:var(--navy)}
+canvas{width:100%;height:auto;background:#fff;border-radius:10px;display:block}
+.verdict{margin-top:14px;background:var(--cream);border:1.5px solid var(--gold);border-radius:12px;padding:14px 16px;font-size:16px;line-height:1.65}
+.verdict .t{color:var(--gold);font-weight:700;margin-right:8px}
+.qs{margin-top:14px;background:var(--card);border-radius:12px;padding:12px 18px;font-size:15.5px;line-height:1.7}
+.qs b{color:var(--navy)}
+.note{color:var(--gray);font-size:13px;margin-top:10px;line-height:1.6}
+.hidden-label{filter:blur(0)}
+@media (max-width:760px){.panels{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<p class="lab">빅뱅에서 문명까지 · 2강 5차시 · 일반상대성이론</p>
+<h1>아인슈타인의 엘리베이터 — 등가원리</h1>
+<p class="sub">창문 없는 엘리베이터 안에 있다고 상상해 보세요. 공을 놓고, 옆벽에서 빛을 쏘아 봅니다. 안에서 본 모습만으로 내가 지금 어디에 있는지 알아낼 수 있을까요?</p>
+
+<div class="row"><b>장면</b><span id="scn">
+<button data-s="A" class="on">① 지구 위에 서 있음</button>
+<button data-s="B">② 우주에서 g로 가속</button>
+<button data-s="C">③ 지구 위에서 자유낙하</button>
+<button data-s="D">④ 우주에 떠 있음</button>
+</span></div>
+<div class="row"><b>실험</b>
+<button class="act" id="ball">● 공 놓기</button>
+<button class="act" id="light">→ 빛 쏘기</button>
+<button class="act" id="both">둘 다 (동시에)</button>
+<button id="quiz">🙈 장면 가리기 (퀴즈)</button>
+</div>
+
+<div class="panels">
+  <div class="card"><h3>엘리베이터 안에서 본 모습</h3><canvas id="cin" width="880" height="760"></canvas></div>
+  <div class="card"><h3 id="outT">밖에서 본 모습</h3><canvas id="cout" width="880" height="760"></canvas></div>
+</div>
+
+<div class="verdict" id="vd"></div>
+
+<div class="qs"><b>탐구 질문</b><br>
+1. ①과 ②에서 <b>안에서 본 모습</b>을 비교해 보세요. 공과 빛으로 둘을 구별할 수 있나요?<br>
+2. ③과 ④는 어떤가요? 자유낙하하는 엘리베이터 안은 왜 '무중력'일까요?<br>
+3. ②에서 빛은 밖에서 보면 곧게 가는데, 안에서는 왜 휘어 보일까요? → ①에서도 빛이 휘어야 하는 이유는?<br>
+4. '장면 가리기'를 누르고 친구에게 문제를 내 보세요. 안쪽 화면만 보고 맞힐 수 있나요?
+</div>
+<p class="note">개념을 보여 주는 모형입니다. 실제 빛은 엘리베이터를 약 10억분의 1초 만에 건너가 휘는 정도가 원자보다도 작습니다. 여기서는 빛을 아주 느리게, 휘는 정도를 크게 과장했습니다. 공과 빛의 궤적은 g가 같으면 똑같이 꺾입니다.</p>
+</main>
+<script>
+(()=>{
+const g=0.62, c=0.68, W=1.0, H=1.0, Y0=0.84, LY=0.84;   // world units (elevator 1x1)
+const NAVY='#1E2A55',GOLD='#B8862B',RED='#C0392B',GRAY='#8a90a3';
+let S='A', t=0, run=false, showBall=false, showLight=false, quiz=false, last=0;
+const cin=document.getElementById('cin'), cout=document.getElementById('cout');
+const xi=cin.getContext('2d'), xo=cout.getContext('2d');
+const NAMES={A:'① 지구 위에 서 있음',B:'② 우주에서 g로 가속',C:'③ 지구 위에서 자유낙하',D:'④ 우주에 떠 있음'};
+// elevator floor height in world frame
+function ye(tt){return S==='B'?0.5*g*tt*tt:S==='C'?-0.5*g*tt*tt:0}
+function grav(){return S==='A'||S==='C'?g:0}           // real gravity in world
+function ballW(tt){return Y0-0.5*grav()*tt*tt}         // released at rest (elevator at rest at t=0)
+function lightW(tt){return {x:c*tt, y:LY-0.5*grav()*tt*tt}}
+// time when ball hits floor (inside coordinate 0); radius ~0.035
+function tBall(){const geff=(S==='A'||S==='B')?g:0; return geff? Math.sqrt(2*(Y0-0.035)/geff):Infinity}
+function tLight(){return W/c}
+function tEnd(){let e=0; if(showBall)e=Math.max(e,Math.min(tBall(),tLight())); if(showLight)e=Math.max(e,tLight()); return Math.max(e,0.01)}
+function inside(yw,tt){return yw-ye(tt)}
+
+// ---------- drawing helpers
+function boxIn(ctx){ // inside view: elevator fills panel
+  const w=ctx.canvas.width,h=ctx.canvas.height,m=60, s=Math.min(w-2*m,h-2*m-20);
+  return {ox:(w-s)/2, oy:(h-s)/2+10, s};
+}
+function drawInside(){
+  const ctx=xi,w=cin.width,h=cin.height; ctx.clearRect(0,0,w,h);
+  const {ox,oy,s}=boxIn(ctx); const X=x=>ox+x*s, Y=y=>oy+(1-y)*s;
+  ctx.fillStyle='#f7f8fb'; ctx.fillRect(ox,oy,s,s);
+  ctx.strokeStyle=NAVY; ctx.lineWidth=6; ctx.strokeRect(ox,oy,s,s);
+  // floor hatch
+  ctx.fillStyle='#d9dde8'; ctx.fillRect(ox,oy+s-10,s,10);
+  // person (simple)
+  const px=X(0.82), py=Y(0);
+  ctx.strokeStyle='#59607a'; ctx.lineWidth=5; ctx.lineCap='round';
+  const float=(S==='C'||S==='D'), lift= float? 0.18*s : 0;
+  ctx.beginPath(); ctx.arc(px,py-lift-150,22,0,7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(px,py-lift-128); ctx.lineTo(px,py-lift-60);
+  ctx.moveTo(px,py-lift-110); ctx.lineTo(px-30,py-lift-(float?140:80)); ctx.moveTo(px,py-lift-110); ctx.lineTo(px+28,py-lift-(float?140:84));
+  ctx.moveTo(px,py-lift-60); ctx.lineTo(px-20,py-lift-(float?20:4)); ctx.moveTo(px,py-lift-60); ctx.lineTo(px+20,py-lift-(float?14:4)); ctx.stroke();
+  // lamp on left wall
+  ctx.fillStyle=GOLD; ctx.fillRect(ox-4,Y(LY)-14,18,28);
+  // ball release hand marker
+  ctx.fillStyle=GRAY; ctx.font='22px sans-serif';
+  // light trail inside
+  if(showLight){
+    const te=Math.min(t,tLight()); ctx.strokeStyle=GOLD; ctx.lineWidth=6; ctx.beginPath();
+    for(let k=0;k<=60;k++){const tt=te*k/60, L=lightW(tt); const yi=inside(L.y,tt); k?ctx.lineTo(X(L.x),Y(yi)):ctx.moveTo(X(L.x),Y(yi));}
+    ctx.stroke();
+    // straight reference
+    ctx.setLineDash([10,10]); ctx.strokeStyle='rgba(184,134,43,.45)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(X(0),Y(LY)); ctx.lineTo(X(1),Y(LY)); ctx.stroke(); ctx.setLineDash([]);
+    const L=lightW(te); ctx.fillStyle=GOLD; ctx.beginPath(); ctx.arc(X(L.x),Y(inside(L.y,te)),10,0,7); ctx.fill();
+  }
+  if(showBall){
+    const te=Math.min(t,tBall()); const yi=Math.max(0.035,inside(ballW(te),te));
+    // trail dots
+    ctx.fillStyle='rgba(192,57,43,.25)';
+    for(let k=0;k<12;k++){const tt=te*k/12; ctx.beginPath(); ctx.arc(X(0.4),Y(Math.max(0.035,inside(ballW(tt),tt))),8,0,7); ctx.fill();}
+    ctx.fillStyle=RED; ctx.beginPath(); ctx.arc(X(0.4),Y(yi),18,0,7); ctx.fill();
+  }
+  // g arrow indicator
+  const geff=(S==='A'||S==='B')?g:0;
+  ctx.fillStyle=NAVY; ctx.font='bold 26px "Apple SD Gothic Neo",sans-serif'; ctx.textAlign='left';
+  ctx.fillText(geff?'느껴지는 무게: 있음 ↓':'느껴지는 무게: 없음 (둥둥)',ox+14,oy+38);
+  if(quiz){ctx.fillStyle='rgba(30,42,85,.0)';}
+}
+function drawOutside(){
+  const ctx=xo,w=cout.width,h=cout.height; ctx.clearRect(0,0,w,h);
+  if(quiz){ctx.fillStyle='#e9ecf4'; ctx.fillRect(0,0,w,h); ctx.fillStyle=NAVY; ctx.textAlign='center';
+    ctx.font='bold 40px "Apple SD Gothic Neo",sans-serif'; ctx.fillText('?',w/2,h/2-20);
+    ctx.font='26px "Apple SD Gothic Neo",sans-serif'; ctx.fillText('안쪽 화면만 보고 어느 장면인지 맞혀 보세요',w/2,h/2+30); return;}
+  // world view: y range [-1.15, 2.05]
+  const ymin=-1.2, ymax=2.0, sc=(h-40)/(ymax-ymin), cx=w/2;
+  const X=x=>cx+(x-0.5)*sc, Y=y=>20+(ymax-y)*sc;
+  const space=(S==='B'||S==='D');
+  ctx.fillStyle=space?'#0f1630':'#eaf2fb'; ctx.fillRect(0,0,w,h);
+  if(space){ctx.fillStyle='#fff'; for(let i=0;i<70;i++){const sx=(i*137.5)%w, sy=(i*89.3)%h; ctx.globalAlpha=.25+.6*((i*7)%10)/10; ctx.fillRect(sx,sy,2.5,2.5);} ctx.globalAlpha=1;}
+  else{ // earth surface
+    const gy= S==='A'? Y(0)+4 : Y(-1.2)+0;
+    ctx.fillStyle='#7aa35a'; ctx.fillRect(0,gy,w,h-gy); ctx.fillStyle='#5d8443'; ctx.fillRect(0,gy,w,6);
+    ctx.fillStyle='#fff'; ctx.font='bold 24px "Apple SD Gothic Neo",sans-serif'; ctx.textAlign='left';
+    if(S==='A') ctx.fillText('지구 표면',16,Math.min(h-12,gy+34));
+    else{ctx.fillStyle=NAVY; ctx.fillText('지구 쪽으로 떨어지는 중 (줄이 끊김)',16,32);}
+    // gravity arrows
+    ctx.strokeStyle='rgba(30,42,85,.35)'; ctx.lineWidth=3;
+    for(const ax of [60,w-60]){ctx.beginPath(); ctx.moveTo(ax,90); ctx.lineTo(ax,170); ctx.lineTo(ax-10,158); ctx.moveTo(ax,170); ctx.lineTo(ax+10,158); ctx.stroke();}
+    ctx.fillStyle='rgba(30,42,85,.6)'; ctx.font='22px sans-serif'; ctx.textAlign='center'; ctx.fillText('중력 g',60,200); ctx.fillText('중력 g',w-60,200);
+  }
+  const yE=ye(t);
+  // rocket flame
+  if(S==='B'){ctx.fillStyle='#ff9a3c'; ctx.beginPath(); ctx.moveTo(X(0.25),Y(yE)); ctx.lineTo(X(0.5),Y(yE)+70+10*Math.sin(t*40)); ctx.lineTo(X(0.75),Y(yE)); ctx.fill();
+    ctx.fillStyle='#ffd27a'; ctx.beginPath(); ctx.moveTo(X(0.36),Y(yE)); ctx.lineTo(X(0.5),Y(yE)+40); ctx.lineTo(X(0.64),Y(yE)); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.font='bold 24px "Apple SD Gothic Neo",sans-serif'; ctx.textAlign='left'; ctx.fillText('로켓이 위로 가속 (a = g)',16,32);}
+  if(S==='D'){ctx.fillStyle='#fff'; ctx.font='bold 24px "Apple SD Gothic Neo",sans-serif'; ctx.textAlign='left'; ctx.fillText('중력도 가속도 없음',16,32);}
+  if(S==='C'){ // cut cable
+    ctx.strokeStyle='#59607a'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(X(0.5),Y(yE+1)); ctx.lineTo(X(0.5),Y(yE+1)-40-30*t); ctx.stroke();}
+  if(S==='A'){ctx.strokeStyle='#59607a'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(X(0.5),Y(1)); ctx.lineTo(X(0.5),0); ctx.stroke();}
+  // elevator
+  ctx.fillStyle=space?'rgba(247,248,251,.95)':'rgba(255,255,255,.95)';
+  ctx.fillRect(X(0),Y(yE+1),sc,sc); ctx.strokeStyle=NAVY; ctx.lineWidth=5; ctx.strokeRect(X(0),Y(yE+1),sc,sc);
+  ctx.fillStyle=GOLD; ctx.fillRect(X(0)-3,Y(yE+LY)-10,12,20);
+  // world-frame trails
+  if(showLight){
+    const te=Math.min(t,tLight()); ctx.strokeStyle=GOLD; ctx.lineWidth=5; ctx.beginPath();
+    for(let k=0;k<=60;k++){const tt=te*k/60,L=lightW(tt); k?ctx.lineTo(X(L.x),Y(L.y)):ctx.moveTo(X(L.x),Y(L.y));} ctx.stroke();
+    const L=lightW(te); ctx.fillStyle=GOLD; ctx.beginPath(); ctx.arc(X(L.x),Y(L.y),8,0,7); ctx.fill();
+  }
+  if(showBall){
+    const te=Math.min(t,tBall()); let yw=ballW(te); yw=Math.max(yw,ye(te)+0.035);
+    ctx.fillStyle=RED; ctx.beginPath(); ctx.arc(X(0.4),Y(yw),13,0,7); ctx.fill();
+  }
+}
+const TXT={
+ A:['공도 빛도 아래로 휜다','지구의 중력이 공을 끌어당깁니다. 등가원리에 따르면 ②와 구별할 수 없으므로, <b>빛도 중력 때문에 휘어야 합니다.</b> (아인슈타인의 예언 → 1919년 일식에서 확인)'],
+ B:['공도 빛도 아래로 휜다 — ①과 똑같다','밖에서 보면 공은 제자리에 떠 있고 빛은 곧게 갑니다. 다만 바닥이 위로 가속하며 다가오기 때문에, 안에서는 공이 떨어지고 빛이 휘어 보입니다. <b>안에서는 ①과 구별할 수 없습니다.</b>'],
+ C:['공은 떠 있고 빛은 곧게 간다','엘리베이터·사람·공이 모두 같은 g로 함께 떨어지므로 안에서는 무중력입니다. 빛도 중력으로 휘지만 엘리베이터가 똑같이 떨어지므로 안에서는 곧게 보입니다. <b>④와 구별할 수 없습니다.</b>'],
+ D:['공은 떠 있고 빛은 곧게 간다 — ③과 똑같다','중력도 가속도 없으니 공은 그 자리에, 빛은 곧게 갑니다. <b>안에서는 ③과 구별할 수 없습니다.</b>']
+};
+function verdict(){
+  const v=TXT[S]; const vd=document.getElementById('vd');
+  if(quiz){vd.innerHTML='<span class="t">퀴즈</span>안쪽 화면만 보고 ①~④ 중 어느 장면인지 맞혀 보세요. 정답 후보가 두 개씩 남는다면 — 그것이 바로 <b>등가원리</b>입니다.';return;}
+  vd.innerHTML='<span class="t">'+NAMES[S]+'</span><b>'+v[0]+'.</b> '+v[1]+'<br><span style="color:#7a5a17">등가원리: 중력(①) ≡ 가속(②),  중력 속 자유낙하(③) ≡ 무중력(④)</span>';
+}
+function draw(){drawInside();drawOutside();document.getElementById('outT').textContent=quiz?'밖에서 본 모습 (가림)':'밖에서 본 모습 — '+NAMES[S];}
+function loop(ts){ if(run){const dt=Math.min(0.05,(ts-last)/1000); t+=dt*0.75; if(t>=tEnd()){t=tEnd(); run=false;}} last=ts; draw(); requestAnimationFrame(loop);}
+function start(b,l){showBall=b; showLight=l; t=0; run=true; last=performance.now();}
+document.querySelectorAll('#scn button').forEach(b=>b.onclick=()=>{S=b.dataset.s; document.querySelectorAll('#scn button').forEach(x=>x.classList.toggle('on',x===b)); t=0; run=false; showBall=showLight=false; verdict();});
+document.getElementById('ball').onclick=()=>start(true,false);
+document.getElementById('light').onclick=()=>start(false,true);
+document.getElementById('both').onclick=()=>start(true,true);
+document.getElementById('quiz').onclick=e=>{quiz=!quiz; e.target.classList.toggle('on',quiz); e.target.textContent=quiz?'👀 장면 보이기':'🙈 장면 가리기 (퀴즈)';
+  document.getElementById('scn').style.filter=quiz?'blur(5px)':''; verdict();};
+verdict(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
